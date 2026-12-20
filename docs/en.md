@@ -187,10 +187,10 @@ Use the latest patch of a [supported Node.js LTS](https://nodejs.org/en/about/pr
 <details>
 <summary>Try the local npm package</summary>
 
-Run this from the directory containing `runtheclaim-0.5.0-stdio.27.tgz`. To build it from source, run `npm pack` in the `runtheclaim` folder first.
+Run this from the directory containing `runtheclaim-0.5.0-stdio.28.tgz`. To build it from source, run `npm pack` in the `runtheclaim` folder first.
 
 ```sh
-npx --offline --yes --package=./runtheclaim-0.5.0-stdio.27.tgz runtheclaim --demo-coverage --en
+npx --offline --yes --package=./runtheclaim-0.5.0-stdio.28.tgz runtheclaim --demo-coverage --en
 ```
 
 Exit 1 means the bundled case correctly stays HOLD: two checks passed and the third was not run. For a local HTML report, replace `--en` with `--report csv-coverage.html`; this report mode does not accept `--en` in the same command. Check `node --version` before running: Node.js 22.12.0 is too old; use Node.js 22.13.0 or newer in the 22.x line, or Node.js 24 or newer. Use `runtheclaim` as the command. The old `feature-evidence` name is an alias in a local tarball. The tarball is for running the CLI. Use the source checkout for the viewer, GIFs and stable use of generated check files. The historical proof ZIP is not included.
@@ -204,3 +204,7 @@ AI assisted with implementation, tests and documentation.
 ## License and distribution status
 
 The RunTheClaim license notice is [MIT (2026 Cann10)](../LICENSE). [Third-party terms](../THIRD-PARTY-NOTICES.md) are separate. Public source is available on GitHub. The package is not published on npm.
+
+### Optional Codex pilot on Mac
+See [the synthetic-only Codex pilot](codex-pilot.md) for the isolated, opt-in trial. Standard offline commands do not start a provider.
+On 2026-12-20, the official Codex CLI 0.173.0 passed this one synthetic transition trial on an Apple Silicon Mac, including a separate review thread and a 3/3 deterministic recheck. This is separate from the Windows Claude Code trial and does not cover native Windows Codex or general repository repair.

@@ -1,13 +1,13 @@
 {
   "name": "runtheclaim",
-  "version": "0.5.0-stdio.27",
+  "version": "0.5.0-stdio.28",
   "private": true,
   "type": "module",
   "engines": {
     "node": "^22.13.0 || >=24.0.0"
   },
   "scripts": {
-    "test": "node --test engine.test.mjs study.test.mjs repair.test.mjs review.test.mjs review-cli.test.mjs review-planning.test.mjs review-ci.test.mjs claims.test.mjs claim-loop.test.mjs first-run.test.mjs first-export.test.mjs stdio-maker.test.mjs runtime.test.mjs runtime-floor.test.mjs report.test.mjs codex-preflight.test.mjs claim-report.test.mjs quickstart.test.mjs browser-entry.test.mjs reproduce-offline.test.mjs saved-evidence.test.mjs runtime-coverage.test.mjs stateink-replay.test.mjs runtime-proof.test.mjs stateink-compare.test.mjs stateink-browser.test.mjs ai-roundtrip.test.mjs saved-proof.test.mjs claude-pilot.test.mjs",
+    "test": "node --test engine.test.mjs study.test.mjs repair.test.mjs review.test.mjs review-cli.test.mjs review-planning.test.mjs review-ci.test.mjs claims.test.mjs claim-loop.test.mjs first-run.test.mjs first-export.test.mjs stdio-maker.test.mjs runtime.test.mjs runtime-floor.test.mjs report.test.mjs codex-preflight.test.mjs claim-report.test.mjs quickstart.test.mjs browser-entry.test.mjs reproduce-offline.test.mjs saved-evidence.test.mjs runtime-coverage.test.mjs stateink-replay.test.mjs runtime-proof.test.mjs stateink-compare.test.mjs stateink-browser.test.mjs ai-roundtrip.test.mjs saved-proof.test.mjs claude-pilot.test.mjs codex-pilot.test.mjs",
     "demo": "node review.mjs --demo",
     "study": "node study.mjs demo/shape-study.json demo/shape-trials.json",
     "repair": "node repair.mjs demo/repair-plan.json demo/repair-pairs.json",
@@ -157,6 +157,8 @@
     "examples/vscode/result-summary.tasks.json",
     "docs/demo.gif",
     "claude-pilot.mjs",
-    "docs/claude-pilot.md"
+    "docs/claude-pilot.md",
+    "codex-pilot.mjs",
+    "docs/codex-pilot.md"
   ]
 }

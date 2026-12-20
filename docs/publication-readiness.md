@@ -4,14 +4,14 @@
 
 ## この候補の状態
 
-公開ソース版 `0.5.0-stdio.27` はRunTheClaimのMIT文面（2026 Cann10）をZIPとローカルtgzの両方に同梱します。[第三者の条件](../THIRD-PARTY-NOTICES.md)はそのままです。`private: true` は維持し、npmには公開していません。過去の実証ZIPは公開ソースに含みません。
+次の公開ソース候補 `0.5.0-stdio.28` はRunTheClaimのMIT文面（2026 Cann10）をZIPとローカルtgzの両方に同梱します。[第三者の条件](../THIRD-PARTY-NOTICES.md)はそのままです。`private: true` は維持し、npmには公開していません。過去の実証ZIPは公開ソースに含みません。
 
 | 項目 | 確認範囲と残り |
 |---|---|
 | Linuxの基準版 | 旧 `0.5.0-stdio.20` の Node 22.22.0／npm 10.9.4、Node 24.24.0／npm 11.21.3で各190テスト、ローカルpack、固定例を確認。新しい版は新規展開・ローカルパックで別途確認する。 |
 | Macの基準版 | 旧 .20 のWebKitで幅320／390／1280のローカルブラウザー比較、Node 26.13.1で付属のStateInk JSON照合を確認。他のMac環境やnpm導入の確認ではない。 |
 | Windows Edge（旧 .20） | 実機でファイル不要の見本と、同梱の正規JSONをファイル選択で比較。期待をB→Aに固定し、正順3合格、同一2合格＋1要確認、逆順1合格＋2要確認。WindowsネイティブCLIや別版はこの結果に含めない。 |
-| その他 | WindowsネイティブCLI、物理iPhone、GitHubホストCI、公式Codex／Claude Code／Orcaの往復は未確認。人の時短や安全性全体の確認ではない。 |
+| その他 | CSV例のWindowsネイティブCLI、物理iPhone、GitHubホストCI、および一般用途のベンダー往復は未確認。限定パイロットの結果は下記。人の時短や安全性全体の確認ではない。 |
 | 要件 | Node 22.13.0以降の22系、または24.0.0以上。 |
 
 ## この候補で新しく確認する入口
@@ -35,4 +35,6 @@
 **EN:** Private checks are not release approval. Record the exact artifacts and verified environments, independently recheck any new surface, and retain HOLD where evidence or rights are missing. No support badge, user adoption, speed claim, hosted CI, or provider integration is implied.
 
 ## 実AIの限定パイロット
-[Claude Codeの限定パイロット](claude-pilot.md)は架空の状態遷移1件だけが対象です。AIが修正を提案し、別セッションで判定し、最後に既存の比較ロジックで照合します。通常コマンドはオフラインのままです。任意リポジトリへの自動修正や公式Codexの連携は未実証です。
+[Claude Codeの限定パイロット](claude-pilot.md)は架空の状態遷移1件だけが対象です。AIが修正を提案し、別セッションで判定し、最後に既存の比較ロジックで照合します。通常コマンドはオフラインのままです。任意リポジトリへの自動修正は未実証です。
+
+- Codexの一般用途への接続は未対応です。Macの[限定パイロット](codex-pilot.md)は既定でオフで、架空データ1件のみを扱います。

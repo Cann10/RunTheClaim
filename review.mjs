@@ -25,6 +25,7 @@ const usage=[
   '       node review.mjs --demo-ai-maker inspect|submit RUN_DIR  (data-only local maker)',
   '       node review.mjs --demo-ai-verifier inspect|submit RUN_DIR  (independent local check)',
   '       node review.mjs --demo-ai-status RUN_DIR  (local read-only status)',
+  '       node review.mjs --codex-pilot --confirm-plus-no-extra-usage  (optional synthetic-only Codex trial on Mac)',
   '       node review.mjs --claude-pilot --confirm-max-no-extra-usage  (optional synthetic-only Claude Code trial)',
   '       node review.mjs --verify-ai-evidence < .23-locker-proof.zip  (read-only archived proof replay; no model launch)',
   '       node review.mjs --codex-preflight [--en | --json]  (offline only, no provider calls)',
@@ -245,6 +246,13 @@ try{
     const state=showStatus(b);
     process.stdout.write(json(state));
     process.exitCode=state.status==='PASS'?0:1;
+  }
+  else if(a==='--codex-pilot') {
+    if(args.length>2 || (b!==undefined && b!=='--confirm-plus-no-extra-usage'))throw new Error(usage);
+    const {codexPilot}=await import('./codex-pilot.mjs');
+    const result=await codexPilot({confirmed:b==='--confirm-plus-no-extra-usage'});
+    process.stdout.write(json(result));
+    process.exitCode=result.status==='PASS'?0:1;
   }
   else if(a==='--claude-pilot') {
     if(args.length>2 || (b!==undefined && b!=='--confirm-max-no-extra-usage'))throw new Error(usage);

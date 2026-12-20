@@ -232,10 +232,10 @@ CLIから試すなら、[許可したローカル作成役との往復](docs/std
 <details>
 <summary>ローカルのnpmパッケージで試す場合</summary>
 
-`runtheclaim-0.5.0-stdio.27.tgz` のあるフォルダで実行します。ソースから作る場合は、先に `runtheclaim` フォルダで `npm pack` を実行してください。
+`runtheclaim-0.5.0-stdio.28.tgz` のあるフォルダで実行します。ソースから作る場合は、先に `runtheclaim` フォルダで `npm pack` を実行してください。
 
 ```sh
-npx --offline --yes --package=./runtheclaim-0.5.0-stdio.27.tgz runtheclaim --demo-coverage --report csv-coverage.html
+npx --offline --yes --package=./runtheclaim-0.5.0-stdio.28.tgz runtheclaim --demo-coverage --report csv-coverage.html
 ```
 
 作られた `csv-coverage.html` を開いてください。この付属例は書き出しに成功しても保留（終了1）です。事前に `node --version` を確認してください。Node.js 22.12.0は対象外です。実行名は `runtheclaim` です。旧 `feature-evidence` も同梱する互換コマンドで、どちらも未公開です。このパッケージはCLI実行用です。画面・GIF・stdioサンプル・実証・雛形の継続利用には展開したソースZIPを使ってください。
@@ -251,4 +251,8 @@ RunTheClaimのライセンス文面は [MIT（2026 Cann10）](LICENSE) です。
 実装・テスト・文書作成にはAIを利用しています。
 
 ### Claude Code 限定パイロット（任意）
-[架空データで修正→別セッションの確認→ローカル再検証](docs/claude-pilot.md)。通常の使い方はオフラインです。Claude Code を呼び出すのは明示的にオプトインしたときだけです。Windowsの .27 では、架空の状態遷移1件で修正・別セッションの判定・ローカル再検証までPASSを確認しました。一般的なリポジトリの自動修正や、公式Codexの実行は確認していません。
+[架空データで修正→別セッションの確認→ローカル再検証](docs/claude-pilot.md)。通常の使い方はオフラインです。Claude Code を呼び出すのは明示的にオプトインしたときだけです。Windowsの .27 では、架空の状態遷移1件で修正・別セッションの判定・ローカル再検証までPASSを確認しました。任意のリポジトリを自動修正できることは確認していません。
+
+### Codex 限定パイロット（任意・Mac）
+[架空の状態遷移だけを使う公式Codexパイロット](docs/codex-pilot.md)。一般のコード修正ではなく、修正案、別スレッドのレビュー、手元での再検証を1件だけ試します。
+2026-12-20、Apple Silicon Macの公式Codex CLI 0.173.0で実行し、別スレッドのレビューとローカル再検証3/3が合格しました。対象は架空の状態遷移1件だけで、Windowsネイティブの公式Codexは未対応です。上記のWindowsでのClaude Code検証とは別の結果です。
