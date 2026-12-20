@@ -1,0 +1,38 @@
+# Optional sample; leaving this under examples/ does NOT register a workflow.
+# 未設置・未実行。本人が承認し、既存CIと権限を確認するまで移動しない。
+# This executes only the bundled fixture smoke on an approved default branch.
+# Runner checkout / Node setup may use the network; tests have no vendor call.
+name: RunTheClaim fixed-fixture validation (manual)
+"on":
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  trusted-fixtures:
+    if: github.event_name == 'workflow_dispatch' && github.ref_type == 'branch' && github.ref_name == github.event.repository.default_branch
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 7
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node: ['22.22.0', '24.24.0']
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          set-safe-directory: false
+          submodules: false
+          lfs: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+          token: ''
+      - name: Print limited environment metadata
+        run: node -e "const os = require('node:os'); console.log(JSON.stringify({platform:process.platform,arch:process.arch,node:process.version,osRelease:os.release()}))"
+      - name: Run only bundled fixtures
+        run: node scripts/smoke-offline.mjs

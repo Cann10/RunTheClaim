@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "release": "Notebook · offline Chromium replay",
+  "build": {
+    "id": "notebook-demo-2",
+    "commit": "030c8b285ebe1d6f19b81288f91129a417a5c697",
+    "sha256": "823529fc28faf5dd9d5519a7a709c568e1850eceb0111e0c4fcb792fa949f8cb"
+  },
+  "gates": [
+    {
+      "id": "save-migration",
+      "scenario": "Saved notes survive migration from schema 1 to 2.",
+      "category": "save",
+      "priority": 1,
+      "environment": {
+        "kind": "browser",
+        "platform": "linux",
+        "osVersion": "6.18.64",
+        "device": "local host x64",
+        "runtime": "Chromium 158.0.8127.0 headless"
+      },
+      "sources": [
+        "playwright"
+      ],
+      "required": true
+    },
+    {
+      "id": "first-link",
+      "scenario": "First launch from a Travel link opens Travel.",
+      "category": "behavior",
+      "priority": 1,
+      "environment": {
+        "kind": "browser",
+        "platform": "linux",
+        "osVersion": "6.18.64",
+        "device": "local host x64",
+        "runtime": "Chromium 158.0.8127.0 headless"
+      },
+      "sources": [
+        "playwright"
+      ],
+      "required": true
+    },
+    {
+      "id": "keyboard-preview",
+      "scenario": "Keyboard reaches and activates the paper-sound preview.",
+      "category": "ux",
+      "priority": 1,
+      "environment": {
+        "kind": "browser",
+        "platform": "linux",
+        "osVersion": "6.18.64",
+        "device": "local host x64",
+        "runtime": "Chromium 158.0.8127.0 headless"
+      },
+      "sources": [
+        "playwright"
+      ],
+      "required": true,
+      "next": "Press Tab twice: focus never reaches Preview. Replace the mouse-only span with a native button and retest Tab then Enter."
+    }
+  ]
+}

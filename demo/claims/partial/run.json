@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "source": "feature-evidence/check-v1",
+  "challenge": "7d1b53b2-c4a0-46d5-bb61-a091fae5ff98",
+  "observedAt": "2026-12-18T10:47:39.369Z",
+  "policyHash": "b6aa743ce884a4f193c1376b02d9173d10945e1f2dde6900f6be261d935bf1a7",
+  "checksHash": "16d8dd68e9d2e7cab3515ccfa384ed1b65d5180c7d70927277a053c26cc67281",
+  "artifactHash": "c62174961de38b51711124a601993791782985091a2af98fd4ff114517518c38",
+  "records": [
+    {
+      "id": "save",
+      "test": {
+        "status": "pass",
+        "assertions": 1
+      },
+      "probe": {
+        "status": "observed",
+        "value": "mint"
+      }
+    },
+    {
+      "id": "search",
+      "test": {
+        "status": "pass",
+        "assertions": 1
+      },
+      "probe": {
+        "status": "observed",
+        "value": 1
+      }
+    },
+    {
+      "id": "export",
+      "test": {
+        "status": "pass",
+        "assertions": 1
+      },
+      "probe": {
+        "status": "observed",
+        "value": "# mint"
+      }
+    },
+    {
+      "id": "pin",
+      "test": {
+        "status": "pass",
+        "assertions": 1
+      },
+      "probe": {
+        "status": "observed",
+        "value": true
+      }
+    },
+    {
+      "id": "clear",
+      "test": {
+        "status": "missing",
+        "assertions": 0
+      },
+      "probe": {
+        "status": "missing"
+      }
+    },
+    {
+      "id": "count",
+      "test": {
+        "status": "pass",
+        "assertions": 2
+      },
+      "probe": {
+        "status": "observed",
+        "value": 2
+      }
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+# Example only. Use fixture/non-sensitive inputs on pull requests.
+# See docs/ci.md before replacing the fixture with a real review.
+name: RunTheClaim
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  runtheclaim:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24' # Supported LTS; the 22.x line requires at least 22.13.0.
+          package-manager-cache: false
+      - name: Review evidence
+        run: node tools/runtheclaim/review.mjs tools/runtheclaim/demo/review.bundle.json --ci

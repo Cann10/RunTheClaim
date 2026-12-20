@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-RTC_SCRIPT_SHA'; style-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'">
+<title>RunTheClaim｜StateInkの前後を比較</title>
+<style>
+:root{color-scheme:light;--paper:#fff;--bg:#edf3f6;--ink:#123148;--muted:#425c70;--edge:#c5d6df;--navy:#15364e;--blue:#155b81;--focus:#075aa5;--soft:#edf5fa;--caution:#664012;--warm:#fff1d1;--green:#174e3d;--mint:#e6f1ea}
+*{box-sizing:border-box}
+html{scroll-padding-block-start:.7rem}
+body{background:var(--bg);color:var(--ink);font:16px/1.56 system-ui,-apple-system,"Hiragino Sans","Yu Gothic",Meiryo,sans-serif;margin:0}
+[hidden]{display:none!important}
+main{max-width:48rem;margin:0 auto;padding:clamp(.72rem,3.5vw,1.5rem)}
+header,.panel{background:var(--paper);border:1px solid var(--edge);border-radius:.9rem;padding:clamp(.84rem,3.5vw,1.35rem)}
+header{color:#f7fbff;background:var(--navy);border-color:var(--navy)}
+header h1{font-size:clamp(1.36rem,5vw,2.06rem);line-height:1.26;margin:.34rem 0 .52rem;text-wrap:balance}
+.eyebrow{font-size:.82rem;color:#d4e6f5;font-weight:710;letter-spacing:.02em}
+header p{max-width:38rem}
+header .intro{color:#e1edf5;font-size:.92rem}
+p,h2,h3{margin:0}
+h2{font-size:1.14rem;line-height:1.37}
+h3{font-size:1rem}
+.step-number{display:inline-grid;place-items:center;inline-size:1.8rem;block-size:1.8rem;border-radius:.45rem;background:var(--soft);color:var(--navy);font-size:.83rem;font-weight:825;margin-inline-end:.36rem;vertical-align:middle}
+.panel,.status{margin-top:.68rem}
+.entry-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem;margin-top:.66rem}
+.entry-actions .button{display:grid;justify-items:start;align-content:center;min-block-size:64px;text-align:start;padding:.53rem .62rem;line-height:1.36}
+.entry-actions .button small{font-size:.76rem;font-weight:570;margin-top:.13rem}
+.entry-actions .button[aria-pressed="true"]{border:2px solid var(--focus);box-shadow:inset 0 0 0 1px var(--paper)}
+.sample-card{border:1px solid #b7d0df;background:var(--soft);border-radius:.58rem;padding:.64rem;margin-top:.65rem}
+.sample-direction{font-size:1.2rem;font-weight:810;margin-top:.14rem}
+.source-label{display:inline-block;font-size:.8rem;font-weight:770;color:var(--navy);background:var(--soft);border:1px solid var(--edge);padding:.19rem .47rem;border-radius:.43rem;margin-bottom:.29rem}
+.result-observed{margin:.55rem 0 0;font-size:.88rem;color:var(--ink);font-weight:720;overflow-wrap:anywhere}
+#result-title{scroll-margin-block-start:1rem}
+#result-title:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+@media (max-width:25rem){.entry-actions{grid-template-columns:1fr}}
+.help{font-size:.89rem;color:var(--muted);margin:.35rem 0 .65rem}
+.choice{display:grid;gap:.38rem;margin-top:.65rem}
+.choice label{font-size:.9rem;font-weight:760}
+.control{display:block;inline-size:100%;max-inline-size:100%;min-inline-size:0;min-block-size:44px;border:1px solid #8daebb;border-radius:.52rem;background:#fff;color:var(--ink);font:inherit;padding:.46rem .54rem}
+.control:focus,.button:focus,summary:focus,a:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.control[disabled],.button[disabled]{opacity:.71;cursor:not-allowed}
+input[type="file"]{font-size:.88rem}
+input::file-selector-button{border:0;border-radius:.38rem;background:var(--soft);color:var(--navy);font:inherit;font-weight:730;padding:.39rem .58rem;margin-inline-end:.54rem}
+select{min-inline-size:0}
+.expect-grid{display:grid;gap:.54rem;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+fieldset{border:0;padding:0;margin:0;min-inline-size:0}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-top:.74rem}
+.button{min-block-size:44px;border:1px solid #8daebb;border-radius:.54rem;background:#fff;color:var(--navy);font:inherit;font-weight:760;padding:.47rem .67rem;text-align:center;cursor:pointer}
+.button.primary{border-color:var(--navy);background:var(--navy);color:#fff}
+.scope-lock,.status{border:1px solid var(--edge);border-radius:.62rem;padding:.53rem .61rem}
+.scope-lock{background:var(--soft);font-size:.88rem;margin-top:.7rem;overflow-wrap:anywhere}
+.scope-lock[data-tone="check"]{background:var(--warm);color:var(--caution);border-color:#dec9a1}
+.status{background:var(--soft);font-size:.91rem;color:var(--ink)}
+.status[data-tone="hold"]{background:var(--warm);color:var(--caution);border-color:#dec9a1}
+.status[data-tone="pass"]{background:var(--mint);color:var(--green);border-color:#adccba}
+.result-intro{margin-top:.36rem;color:var(--muted);font-size:.93rem;overflow-wrap:anywhere}
+.totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.39rem;margin:.66rem 0 .75rem}
+.totals div{padding:.48rem .3rem;border:1px solid var(--edge);border-radius:.5rem;background:var(--soft);text-align:center}
+.totals dt{font-size:.82rem;font-weight:740;color:var(--muted)}
+.totals dd{font-size:1.27rem;font-weight:850;margin:0;line-height:1.3;font-variant-numeric:tabular-nums}
+.rows{list-style:none;margin:0;padding:0;display:grid;gap:.46rem}
+.rows li{padding:.59rem .58rem;border:1px solid var(--edge);border-radius:.52rem;overflow-wrap:anywhere}
+.row-title{display:flex;gap:.45rem;flex-wrap:wrap;align-items:baseline;justify-content:space-between}
+.row-name{font-size:.92rem}
+.row-status{font-weight:780;font-size:.8rem;border-radius:6px;padding:.1rem .39rem;background:var(--soft);color:var(--navy)}
+.row-status[data-kind="PASS"]{background:var(--mint);color:var(--green)}
+.row-status[data-kind="REVIEW"]{background:var(--warm);color:var(--caution)}
+.rows li p{margin-top:.29rem;color:var(--muted);font-size:.9rem}
+.next{margin-top:.7rem;padding:.55rem .6rem;background:var(--soft);border-radius:.52rem;overflow-wrap:anywhere}
+.limit{margin-top:.5rem;font-size:.84rem;color:var(--muted);overflow-wrap:anywhere}
+code{overflow-wrap:anywhere}
+footer{padding:.68rem .2rem .15rem;color:var(--muted);font-size:.83rem}
+@media (max-width:23rem){.expect-grid{grid-template-columns:1fr}.actions .primary{inline-size:100%}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <p class="eyebrow">RunTheClaim　|　ブラウザー内で比較</p>
+  <h1>StateInkの前後を比べる</h1>
+  <p class="intro">矢印の向きは書き出しにも反映された？ 2つのJSONで、指定した遷移1本を照合します。通信やStateInk・OCRの実行はしません。</p>
+</header>
+<section class="panel" id="fallback" aria-labelledby="fallback-title">
+  <h2 id="fallback-title">この比較画面にはJavaScriptが必要です</h2>
+  <p class="help">比較を実行せずに結果だけ見る場合は、配布ZIPにある <code>docs/stateink-comparison-demo.html</code> を開いてください。</p>
+</section>
+<div id="app" hidden>
+  <section class="panel" aria-labelledby="entry-title">
+    <h2 id="entry-title">見本から、自分のファイルへ</h2>
+    <p class="help">見本はJSONもNode.jsも不要です。切り替えると選択と結果は消えます。</p>
+    <div class="entry-actions" role="group" aria-label="比較に使うデータ">
+      <button id="mode-sample" class="button primary" type="button" aria-pressed="false" aria-controls="workflow">付属の見本を試す<small>ファイル不要</small></button>
+      <button id="mode-own" class="button" type="button" aria-pressed="false" aria-controls="workflow">自分のJSONを比べる<small>StateInkの書き出し2つ</small></button>
+    </div>
+  </section>
+  <div id="workflow" hidden>
+  <section class="panel" aria-labelledby="before-title">
+    <h2 id="before-title" tabindex="-1"><span class="step-number" aria-hidden="true">1</span><span id="before-title-label">前のファイルを選ぶ</span></h2>
+    <div id="before-own">
+      <div class="choice">
+        <label for="before">StateInkで書き出した前のJSON</label>
+        <input id="before" class="control" type="file" accept=".json,application/json" aria-describedby="before-help">
+      </div>
+      <p class="help" id="before-help">端末内で読み取ります。書き出したファイルは変更しません。</p>
+    </div>
+    <div class="sample-card" id="sample-before" hidden>
+      <p id="sample-before-order"></p>
+      <p class="sample-direction" id="sample-before-direction"></p>
+      <div class="actions"><button id="sample-swap" class="button" type="button">前後を入れ替える</button></div>
+      <p class="help">入れ替えると条件と結果は消えます。同じ期待で比べ直すと、順序の違いが分かります。</p>
+    </div>
+  </section>
+  <section class="panel" id="scope" aria-labelledby="scope-title">
+    <h2 id="scope-title"><span class="step-number" aria-hidden="true">2</span>期待する向きを固定する</h2>
+    <p class="help" id="scope-help">前のファイルから対象を選び、後のファイルを開く前に期待する向きを決めます。</p>
+    <fieldset id="scope-fields" aria-labelledby="scope-title" aria-describedby="scope-help" disabled>
+      <div class="choice">
+        <label for="transition">対象の遷移</label>
+        <select id="transition" class="control" disabled><option value="">前のJSONを選ぶと候補が出ます</option></select>
+      </div>
+      <div class="expect-grid">
+        <div class="choice">
+          <label for="expect-from">期待する移動元</label>
+          <select id="expect-from" class="control" disabled><option value="">移動元を選ぶ</option></select>
+        </div>
+        <div class="choice">
+          <label for="expect-to">期待する移動先</label>
+          <select id="expect-to" class="control" disabled><option value="">移動先を選ぶ</option></select>
+        </div>
+      </div>
+    </fieldset>
+    <p id="scope-preview" class="scope-lock" hidden></p>
+    <div class="actions" id="own-lock">
+      <button id="lock" class="button primary" type="button" aria-describedby="scope-preview" disabled>この条件を固定</button>
+    </div>
+    <div class="actions" id="sample-options" role="group" aria-label="見本で期待する向き" hidden>
+      <button id="sample-expect-reverse" class="button primary" type="button" disabled>B → A を条件にする</button>
+      <button id="sample-expect-forward" class="button" type="button" disabled>A → B を条件にする</button>
+    </div>
+    <div class="actions" id="unlock-wrap" hidden>
+      <button id="unlock" class="button" type="button">条件を変更</button>
+    </div>
+    <p id="locked-scope" class="scope-lock" hidden></p>
+  </section>
+  <section class="panel" aria-labelledby="after-title">
+    <h2 id="after-title"><span class="step-number" aria-hidden="true">3</span><span id="after-title-label">後のファイルを選ぶ</span></h2>
+    <div class="choice" id="after-own">
+      <label for="after">StateInkで書き出した後のJSON</label>
+      <input id="after" class="control" type="file" accept=".json,application/json" aria-describedby="after-help" disabled>
+    </div>
+    <p class="help" id="after-help">先に比較の条件を固定してください。</p>
+    <div class="actions" id="sample-actions" hidden>
+      <button id="sample-after-pair" class="button primary" type="button" disabled>組になる見本で照合</button>
+      <button id="sample-after-same" class="button" type="button" disabled>同じ「前」で照合</button>
+    </div>
+    <div class="actions" id="own-after-actions">
+      <button id="clear-after" class="button" type="button" hidden>後のファイルを外す</button>
+      <button id="reset" class="button" type="button" hidden>最初から選び直す</button>
+    </div>
+  </section>
+  <p class="status" id="status" aria-live="polite" aria-atomic="true" role="status">まず前のJSONを選んでください。</p>
+  <section class="panel" id="result" aria-labelledby="result-title" hidden>
+    <p class="source-label" id="result-origin"></p>
+    <h2 id="result-title" tabindex="-1"></h2>
+    <p class="result-intro" id="result-scope"></p>
+    <p class="result-observed" id="result-observed" hidden></p>
+    <dl class="totals" aria-label="照合条件の内訳">
+      <div><dt>合格</dt><dd id="count-pass"></dd></div>
+      <div><dt>要確認</dt><dd id="count-review"></dd></div>
+      <div><dt>未確認</dt><dd id="count-unverified"></dd></div>
+    </dl>
+    <p class="next" id="result-next"></p>
+    <div class="actions" id="sample-result-actions" hidden>
+      <button id="sample-compare-again" class="button" type="button">別の見本で照合する</button>
+      <button id="sample-to-own" class="button primary" type="button">自分のJSONに切り替える</button>
+    </div>
+    <ul class="rows" id="result-rows"></ul>
+    <p class="limit" id="result-limit"></p>
+  </section>
+  </div>
+</div>
+<footer>ファイルや結果は送信・保存しません。見本と自分のファイルを切り替えると、比較の選択と結果は消えます。</footer>
+</main>
+<!-- RTC_SCRIPT -->
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<title>StateInk PR #22｜テスト成功と、まだ残る確認</title>
+<style>
+:root{color-scheme:light;--ink:#142b43;--muted:#445671;--back:#edf3f8;--line:#dce5ef;--blue:#154880}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--back);font:16px/1.63 system-ui,-apple-system,"Hiragino Sans","Yu Gothic",Meiryo,sans-serif}
+main{width:min(100%,54rem);margin:0 auto;padding:clamp(.74rem,4vw,1.9rem)}
+header,section{border:1px solid var(--line);border-radius:1.04rem;background:white;padding:clamp(.85rem,3.8vw,1.5rem)}
+header{background:#15344f;border-color:#15344f;color:#f7fbff}
+.eyebrow{font-size:.80rem;font-weight:730;letter-spacing:.035em;color:#cde2f5}
+h1{font-size:clamp(1.54rem,5vw,2.3rem);line-height:1.28;margin:.36rem 0 .5rem}
+h2{font-size:1.18rem;margin:0 0 .45rem}p{margin:0}.deck{font-size:.94rem;color:#e4eef7;max-width:39rem}
+.scope-badge{display:inline-block;background:#fff0d2;color:#4f2c11;border-radius:.42rem;padding:.12rem .4rem;margin:0 0 .47rem;font-size:.80rem;font-weight:735}.proof-next{font-size:.92rem;margin:0 0 .5rem;color:#f5fbff}.proof-next a{color:#def0ff}.proof-next a:focus-visible{outline:2px solid #fff3ca;outline-offset:3px}#details{scroll-margin-top:12px}#details:focus{outline:2px solid #1b58a4;outline-offset:3px}.flag{font-size:.82rem;color:#fff2d5;margin:.47rem 0 0;font-weight:705}
+section{margin-top:.74rem}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin:.65rem 0}
+.cards article{min-width:0;border:1px solid var(--line);border-radius:.7rem;padding:.62rem}
+.cards .scope{background:#fff8e8}
+.cards h3{font-size:.85rem;color:var(--muted);margin:0}
+.cards strong{display:block;font-size:1.12rem;margin:.15rem 0;overflow-wrap:anywhere}
+.cards p,.small,td p,footer{color:var(--muted);font-size:.87rem}
+.small{margin-top:.48rem}
+table{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:.45rem;font-size:.91rem}
+th,td{text-align:left;border-bottom:1px solid var(--line);padding:.44rem .3rem;vertical-align:top;overflow-wrap:anywhere}thead th:first-child{width:39%}
+td p{margin:.19rem 0 0}tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
+.pill{display:inline-block;border-radius:.48rem;padding:.08rem .4rem;font-weight:700;font-size:.78rem}
+.pass{background:#e1f3ea;color:#12533c}.review{background:#fff0d4;color:#682e0c}.unknown{background:#eaf0f7;color:#253f61}
+ol,ul{margin:.42rem 0 0;padding-left:1.35rem}li+li{margin-top:.3rem}
+summary{cursor:pointer;color:var(--blue);font-weight:700}
+details+p{margin-top:.55rem}a{color:var(--blue);text-decoration-thickness:1px;text-underline-offset:.13em}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+code{font:.82rem ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+pre{margin:.46rem 0 0;padding:.56rem;background:#f2f6fb;border-radius:.48rem;white-space:pre-wrap;overflow-wrap:anywhere}
+footer{padding:.75rem .24rem .1rem}
+@media(max-width:23rem){.cards{grid-template-columns:1fr}}
+@media print{body,header{background:#fff;color:#162c43}header p{color:#162c43!important}main{padding:0}section{break-inside:avoid}}
+</style></head>
+<body><main>
+<header>
+<p class="eyebrow">RunTheClaim｜公開記録の照合（本体未実行）</p>
+<h1>CIは成功。<br>矢印の向きは1/3。</h1>
+<p class="scope-badge">向きまで含む追加の受入案は保留</p>
+<p class="proof-next">手動で直した後、正しい向きで出力されるかは未確認。<br><a href="#details">判定の内訳へ</a></p>
+<p class="deck">元のPRは、手描き図1枚での遷移ラベル改善。向きの修正は対象外です。</p>
+<p class="flag">公開記録をデータで照合。StateInkやOCRを動かした結果ではありません。</p>
+</header>
+<section aria-labelledby="compare"><h2 id="compare">同じPRを、二つの範囲で読む</h2>
+<div class="cards">
+<article><h3>元のCI表示</h3><strong>Success</strong><p>PR本文のバックエンド報告は46件合格・1件XFAIL。実行全体の結果です。</p></article>
+<article class="scope"><h3>方向まで含める追加の受入案</h3><strong>保留（HOLD）</strong><p>7条件のうち、記録上は合格5・要確認1・未確認1。</p></article>
+</div>
+<p class="small">CIの成功は正しく、PRの取り込みを否定するものではありません。右は後から定めた広い範囲で、CIの成功をそのまま全仕様へ広げない見方です。競合優位や時短は測っていません。</p>
+</section>
+<section aria-labelledby="details"><h2 id="details" tabindex="-1">公開記録を7条件に分けると</h2>
+<table><thead><tr><th scope="col">条件</th><th scope="col">記録と判定</th></tr></thead><tbody><tr><th scope="row">状態3・遷移3</th><td><span class="pill pass">記録上は合格</span><p>記録では、いずれも3件。</p></td></tr>
+<tr><th scope="row">状態名</th><td><span class="pill pass">記録上は合格</span><p>正規化後、WAITING・PAID・DISPENSE。</p></td></tr>
+<tr><th scope="row">イベント名</th><td><span class="pill pass">記録上は合格</span><p>正規化後、coin・select・finish。仮の名前なし。</p></td></tr>
+<tr><th scope="row">4つ目の状態なし</th><td><span class="pill pass">記録上は合格</span><p>PAID内の文字を別の状態にしていない。</p></td></tr>
+<tr><th scope="row">3辺のつながり（向きなし）</th><td><span class="pill pass">記録上は合格</span><p>3組すべて一致。矢印の向きは数えていない。</p></td></tr>
+<tr><th scope="row">自動認識した矢印の向き</th><td><span class="pill review">要確認</span><p>期待3／一致1。2本が逆向きと報告。想定内の失敗（XFAIL）。</p></td></tr>
+<tr><th scope="row">手動反転後の出力での向き</th><td><span class="pill unknown">未確認</span><p>期待3／記録なし。今回追加した受入条件。今回は未実行。</p></td></tr></tbody></table>
+<p class="small">上の5件は公開PRに記載された同じ固定図の条件です。5本の別テストを今回実行したという意味ではありません。XFAILは「行わなかった」ではなく、ここでは既知の不一致が記録されています。</p>
+</section>
+<section aria-labelledby="next"><h2 id="next">次に必要な証拠</h2>
+<ol><li>同じ固定図・同じ版で自動認識し、各矢印の始点と終点を記録する。期待は3本とも一致。</li>
+<li>別の条件として、Reviewで逆向きの矢印を直した後、出力でも3本が期待した向きになるか確認する。まだ結論は出していません。</li></ol>
+</section>
+<section aria-labelledby="source"><h2 id="source">出所と、確認できた版</h2>
+<ul>
+<li><a href="https://github.com/Cann10/StateInk/pull/22">PR #22 の前後の記録</a> · <a href="https://github.com/Cann10/StateInk/pull/22/files">実際の差分</a>。PR本文によると向きは前後とも1/3。文字の読み取りは改善、方向ロジックは変更なし。</li>
+<li><a href="https://github.com/Cann10/StateInk/actions/runs/33250716700">PRに紐づくActionsの成功</a> · <a href="https://github.com/Cann10/StateInk/actions/runs/33250716700/job/99095809803?pr=22">バックエンド詳細ログ（期限切れ）</a>。元の実行ログから個別結果やチェックアウトSHAを独立に確かめたわけではありません。</li>
+<li>差分の基点 <code><a href="https://github.com/Cann10/StateInk/commit/482f6589e0f81968b8cdbc5da9d39d18f7a37a2a">482f6589e0f8</a></code>／PR head <code><a href="https://github.com/Cann10/StateInk/commit/fec4052ec9a2866e4a94a6696185f0670d7e7011">fec4052ec9a2</a></code>／main取込 <code><a href="https://github.com/Cann10/StateInk/commit/c259428ce82db17e373d3e0067105dd9f1a04c91">c259428ce82d</a></code>。当時の本文の比較対象は <code>origin/main</code> 表記で、旧実行SHAとGit差分の基点の同一性はログ未確認です。</li>
+</ul>
+<p class="small">現在のmain、別の図、別の環境で同じ数値になるとは主張しません。開くだけでは外部通信や検査は行わず、出典リンクを選ぶとGitHubを開きます。</p>
+</section>
+<section aria-labelledby="reproduce"><h2 id="reproduce">同じ公開記録を、手元で照合する</h2>
+<p>展開したRunTheClaimで付属データを再照合できます。StateInkのコード、画像、OCR、AIは起動しません。追加範囲は保留のため、書き出し成功時も終了コードは1です。</p>
+<pre><code>node review.mjs --replay-stateink --report stateink-report.html</code></pre>
+</section>
+<footer>非公開の使い方サンプル。マージや公開の承認、記録の真正性、製品全体の合格を示しません。</footer>
+</main></body></html>

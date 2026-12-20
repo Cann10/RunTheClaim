@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "release": "Fictional Shape Notebook repair (synthetic dry run)",
+  "before": {
+    "id": "shape-demo-2",
+    "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  },
+  "after": {
+    "id": "shape-demo-3",
+    "commit": "cccccccccccccccccccccccccccccccccccccccc",
+    "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+  },
+  "environment": {
+    "kind": "physical",
+    "platform": "iOS",
+    "osVersion": "demo-OS",
+    "device": "fictional phone",
+    "runtime": "native"
+  },
+  "tasks": [
+    {
+      "id": "combine-pair",
+      "task": "Put two different shapes into one box so you can play with both together.",
+      "success": "Select two distinct shapes and see both in one box after confirming.",
+      "steps": [
+        {
+          "id": "find-box",
+          "action": "Open the box entry point."
+        },
+        {
+          "id": "select-two",
+          "action": "Choose two distinct shapes."
+        },
+        {
+          "id": "confirm",
+          "action": "Confirm and locate both in the resulting box."
+        }
+      ]
+    }
+  ]
+}

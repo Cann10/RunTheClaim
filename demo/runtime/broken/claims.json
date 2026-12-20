@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "artifact": "labels.mjs",
+  "checks": "checks.mjs",
+  "evidence": "run.json",
+  "claims": [
+    {
+      "id": "blank-fields",
+      "claim": "Count distinct labels even when the CSV has blank fields.",
+      "input": "  mint, ,MINT,Lime,,",
+      "expect": 2
+    },
+    {
+      "id": "normal-fields",
+      "claim": "Keep counting regular CSV labels.",
+      "input": "Mint,LIME,mint, Rice",
+      "expect": 3
+    }
+  ]
+}

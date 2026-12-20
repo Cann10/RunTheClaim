@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "source": "feature-evidence/check-v1",
+  "challenge": "manual-public-pr22-excerpt",
+  "observedAt": "2026-12-19T02:08:07.566Z",
+  "artifactHash": "56812b2a3b5f7e6a4038f2f2ba75574a7a8d9e571ba0b400ddc490a8050b90d2",
+  "checksHash": "597f0f57d663f113f6f80a2130a56b17b73a6caa25e3a42181e551787a73ad96",
+  "policyHash": "4ef4ac09a80c84ca07ce9dbc1ca763b1a6161d528983abd5436499a49d77d620",
+  "records": [
+    {
+      "id": "size",
+      "test": {
+        "status": "pass",
+        "assertions": 1
+      },
+      "probe": {
+        "status": "observed",
+        "value": "states:3;transitions:3"
+      }
+    },
+    {
+      "id": "state-names",
+      "test": {
+        "status": "pass",
+        "assertions": 1
+      },
+      "probe": {
+        "status": "observed",
+        "value": "DISPENSE|PAID|WAITING"
+      }
+    },
+    {
+      "id": "event-labels",
+      "test": {
+        "status": "pass",
+        "assertions": 1
+      },
+      "probe": {
+        "status": "observed",
+        "value": "COIN|FINISH|SELECT"
+      }
+    },
+    {
+      "id": "no-fourth-state",
+      "test": {
+        "status": "pass",
+        "assertions": 1
+      },
+      "probe": {
+        "status": "observed",
+        "value": 0
+      }
+    },
+    {
+      "id": "undirected-cycle",
+      "test": {
+        "status": "pass",
+        "assertions": 1
+      },
+      "probe": {
+        "status": "observed",
+        "value": 3
+      }
+    },
+    {
+      "id": "arrow-direction",
+      "test": {
+        "status": "missing",
+        "assertions": 0
+      },
+      "probe": {
+        "status": "observed",
+        "value": 1
+      }
+    }
+  ]
+}

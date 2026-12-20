@@ -1,0 +1,7 @@
+* text=auto eol=lf
+demo/fixture.html text eol=lf
+*.bin binary
+*.ipa binary
+*.apk binary
+
+*.gif binary

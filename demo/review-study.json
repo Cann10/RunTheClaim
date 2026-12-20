@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "release": "Notebook · offline Chromium replay",
+  "build": {
+    "id": "notebook-demo-2",
+    "commit": "030c8b285ebe1d6f19b81288f91129a417a5c697",
+    "sha256": "823529fc28faf5dd9d5519a7a709c568e1850eceb0111e0c4fcb792fa949f8cb"
+  },
+  "environment": {
+    "kind": "browser",
+    "platform": "linux",
+    "osVersion": "6.18.64",
+    "device": "local host x64",
+    "runtime": "Chromium 158.0.8127.0 headless"
+  },
+  "tasks": [
+    {
+      "id": "preview",
+      "task": "Try the paper preview without leaving the notebook.",
+      "success": "Activate the preview and show that the status changed to Preview played.",
+      "steps": [
+        {
+          "id": "find-preview",
+          "action": "Locate the preview control."
+        },
+        {
+          "id": "activate",
+          "action": "Activate the preview and check the confirmation."
+        }
+      ]
+    }
+  ]
+}

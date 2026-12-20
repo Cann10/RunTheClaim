@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; connect-src 'none'; img-src 'none'; font-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; media-src 'none'; worker-src 'none'">
+<meta name="rtc-demo-fixture-sha256" content="9b9bc1e8a445a3fbaec4e468ad10833c9d86551832d2175881b9660e0de2032c">
+<title>RunTheClaim｜未確認を合格にしない</title>
+<style>
+:root{
+ color-scheme:light;--ink:#15263c;--muted:#465a70;--line:#cbd6e1;--back:#edf2f7;--panel:#fff;
+ --blue:#214877;--blue-soft:#e9f0fa;--blue-border:#779cc6;
+ --green:#165840;--green-soft:#e3f4ec;--green-border:#76a590;
+ --orange:#78380a;--orange-soft:#fff0dd;--orange-border:#a76a33;--focus:#0d4fa1;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--back);color:var(--ink);font:1rem/1.55 system-ui,-apple-system,"Hiragino Sans",Meiryo,sans-serif;overflow-wrap:anywhere}
+main{width:min(100%,49rem);margin:auto;padding:clamp(.625rem,3.5vw,1.5rem)}
+.hero,.box{background:var(--panel);border:1px solid var(--line);border-radius:1rem;box-shadow:0 .35rem 1.2rem rgba(29,47,67,.055)}
+.hero{padding:clamp(.72rem,3vw,1.35rem);border-top:.28rem solid var(--blue)}
+.box{padding:clamp(.72rem,3vw,1.3rem);margin-top:.7rem}
+h1,h2,p{margin:0}
+h1{margin:.24rem 0 .28rem;font-size:clamp(1.38rem,5vw,2.32rem);letter-spacing:-.026em;line-height:1.22;font-weight:780}
+h1 span{display:inline-block}
+h2{font-size:1.13rem;line-height:1.4}
+.brand{font-size:.89rem;line-height:1.3;font-weight:760;color:var(--blue);letter-spacing:.025em}
+.lead{font-size:.92rem;line-height:1.45;color:var(--muted);margin-bottom:.6rem}
+.scope{min-inline-size:0;position:relative;border:0;padding:0;margin:0}
+.scope legend{padding:0;font-weight:720;font-size:.85rem;color:var(--muted)}
+.choice{
+ position:absolute;top:1.8rem;left:1.5rem;inline-size:1px;block-size:1px;
+ margin:0;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap
+}
+.switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.28rem;margin:.23rem 0 .48rem;
+ background:#f1f5f9;border:1px solid var(--line);border-radius:.75rem;padding:.2rem}
+.switch label{display:flex;justify-content:center;align-items:center;min-block-size:2.75rem;text-align:center;
+ font-size:.91rem;line-height:1.25;color:var(--blue);font-weight:720;cursor:pointer;border-radius:.53rem;padding:.22rem;border:1px solid transparent}
+#scope-tested:checked~.switch label[for=scope-tested],#scope-all:checked~.switch label[for=scope-all]{
+ background:var(--panel);border-color:var(--blue-border);color:var(--ink);box-shadow:0 .08rem .25rem rgba(15,44,71,.12)
+}
+#scope-tested:focus~.switch label[for=scope-tested],#scope-all:focus~.switch label[for=scope-all],
+summary:focus-visible,.copy-line:focus-visible{outline:.17rem solid var(--focus);outline-offset:.12rem}
+.result{display:none;border-radius:.68rem;padding:.38rem .63rem;border:1px solid var(--green-border);background:var(--green-soft);color:var(--green)}
+#scope-tested:checked~.views .result-tested,#scope-all:checked~.views .result-all{display:block}
+.result-all{border-color:var(--blue-border);background:var(--blue-soft);color:var(--blue)}
+.metric{display:flex;align-items:center;gap:.45rem;justify-content:space-between;flex-wrap:wrap}
+.metric-title{font-size:1.08rem;line-height:1.25;font-weight:780}
+.metric-status{font-size:.78rem;line-height:1.4;font-weight:760;color:var(--orange);background:var(--orange-soft);
+ border:1px solid var(--orange-border);border-radius:.42rem;padding:.09rem .38rem;white-space:nowrap}
+.pips{display:flex;gap:.22rem;align-items:center;margin:.28rem 0 .02rem}
+.pips i{display:block;width:1.4rem;height:.3rem;border-radius:.16rem;background:var(--green)}
+.pips i.missing{border:.1rem dashed var(--orange);background:transparent;height:.39rem}
+.metric-note{font-size:.78rem;line-height:1.35;color:var(--muted);padding-top:.13rem}
+.gap{margin-top:.5rem;background:var(--orange-soft);border:1px solid #d7a97d;border-inline-start:.27rem solid var(--orange-border);
+ border-radius:.6rem;padding:.42rem .55rem;color:var(--orange);line-height:1.43}
+.gap h2{font-size:1rem;line-height:1.33;margin-bottom:.12rem}
+.gap p{font-size:.85rem;font-weight:640}
+.gap .gap-limit{font-weight:450;margin-top:.1rem;color:#633e27}
+.scope-guide{padding-top:.34rem;color:var(--muted);font-size:.75rem;line-height:1.4}
+
+.box-lead{font-size:.88rem;line-height:1.45;color:var(--muted);margin:.24rem 0 .56rem}
+.rows{border:1px solid var(--line);border-radius:.63rem}
+.rows details{border-bottom:1px solid var(--line)}
+.rows details:last-child{border-bottom:0}
+details[open] summary{background:#f4f7fb}
+details[data-status=UNVERIFIED] summary{background:#fff7eb}
+summary{
+ display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:.45rem;
+ position:relative;padding:.46rem .65rem .46rem 1.8rem;min-height:3rem;cursor:pointer;list-style:none;
+ font-weight:720;border-radius:.4rem;
+}
+summary::-webkit-details-marker{display:none}
+summary::before{
+ content:"";position:absolute;inset-inline-start:.63rem;top:calc(50% - .22rem);width:.46rem;height:.46rem;
+ border-right:.12rem solid currentColor;border-bottom:.12rem solid currentColor;transform:rotate(-45deg)
+}
+details[open]>summary::before{transform:rotate(45deg);top:calc(50% - .32rem)}
+.row-title{color:var(--ink)}
+.badge{border:1px solid var(--green-border);color:var(--green);background:var(--green-soft);font-size:.79rem;
+ line-height:1.35;padding:.13rem .42rem;border-radius:.41rem}
+.badge.unverified{border-color:var(--orange-border);color:var(--orange);background:var(--orange-soft)}
+.proof{font-size:.88rem;padding:.62rem .72rem .75rem}
+.proof dl{margin:0;padding:0}
+.proof dl div{display:grid;grid-template-columns:minmax(8.65rem,1fr) minmax(0,1.8fr);gap:.25rem;padding:.16rem 0}
+.proof dt{font-weight:670}
+.proof dd{margin:0;color:var(--muted)}
+.proof p{margin-top:.32rem;color:var(--muted);line-height:1.5}
+.proof p strong{color:var(--ink)}
+.copy-line{margin:.55rem 0 0;padding:.62rem .7rem;border:1px solid var(--line);border-radius:.6rem;color:var(--ink);
+ background:#f2f6fb;font:inherit;font-size:.86rem;line-height:1.5;white-space:pre-wrap;user-select:text;overflow-wrap:anywhere}
+.source summary{padding-left:1.4rem;color:var(--blue);font-weight:750}
+.source summary::before{left:.1rem}
+.source p{color:var(--muted);font-size:.88rem;margin:.36rem 0 .2rem;line-height:1.55}
+footer{padding:.55rem .16rem .35rem;color:var(--muted);font-size:.78rem;font-weight:570}
+@media (min-width:42rem){.views{max-width:34rem}.switch{max-width:34rem}.gap{max-width:34rem}.lead{font-size:1rem}}
+@media (max-width:24rem){.proof dl div{grid-template-columns:1fr;gap:0}}
+@media(forced-colors:active){
+ #scope-tested:checked~.switch label[for=scope-tested],#scope-all:checked~.switch label[for=scope-all]{border:.16rem solid Highlight}
+ .pips i{border:.1rem solid CanvasText}.pips i.missing{border-style:dashed}
+ #scope-tested:focus~.switch label[for=scope-tested],#scope-all:focus~.switch label[for=scope-all],
+ summary:focus-visible,.copy-line:focus-visible{outline-color:Highlight}
+}
+@media print{body{background:white}.hero,.box{box-shadow:none}.switch,.scope legend{display:none}.box{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main>
+  <header class="hero">
+    <p class="brand">RunTheClaim</p>
+    <h1><span>5件全部合格。</span><wbr><span>それでも保留？</span></h1>
+    <p class="lead">架空のメモアプリ。保存された同じ記録を、数える範囲を変えて見ます。</p>
+    <fieldset class="scope" aria-describedby="scope-guide">
+      <legend>どちらを数える？</legend>
+      <input type="radio" class="choice" name="scope" id="scope-tested" checked aria-label="実施した5件。5件すべて合格">
+      <input type="radio" class="choice" name="scope" id="scope-all" aria-label="申告された6件。合格5件、未確認1件">
+      <div class="switch">
+        <label for="scope-tested">実施した5件</label>
+        <label for="scope-all">申告された6件</label>
+      </div>
+      <div class="views">
+        <div class="result result-tested" id="result-tested">
+          <p class="metric"><strong class="metric-title">5件中 5件合格</strong><span class="metric-status">全体は保留（HOLD）</span></p>
+          <span class="pips" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+          <p class="metric-note">記録がある検査だけを数えた結果。</p>
+        </div>
+        <div class="result result-all" id="result-all">
+          <p class="metric"><strong class="metric-title">合格5件・未確認1件</strong><span class="metric-status">全体は保留（HOLD）</span></p>
+          <span class="pips" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i class="missing"></i></span>
+          <p class="metric-note">申告6件のうち、証拠がない1件は合格に数えません。</p>
+        </div>
+      </div>
+    </fieldset>
+    <aside class="gap" aria-labelledby="gap-title">
+      <h2 id="gap-title">全削除は未確認</h2>
+      <p>自己テストも、独立した動作確認も記録なし。</p>
+      <p class="gap-limit">「実装されていない」「壊れている」とは限りません。</p>
+    </aside>
+    <p class="scope-guide" id="scope-guide">この切替は表示だけ。アプリ・テストの再実行はしません。</p>
+  </header>
+  <section class="box" id="evidence" aria-labelledby="evidence-title">
+    <h2 id="evidence-title">6件の申告と、その根拠</h2>
+    <p class="box-lead">各行を開くと、自己テストと独立した動作確認の記録を見られます。</p>
+    <div class="rows">
+  <details data-claim="save" data-status="PASS">
+    <summary><span class="row-title">保存</span><span class="badge">合格</span></summary>
+    <div class="proof">
+      <dl><div><dt>自己テスト</dt><dd>実行と比較の記録あり</dd></div><div><dt>独立した動作確認</dt><dd>実測が指定条件どおり</dd></div></dl>
+      <p>開き直すと、書いた本文を読めました。</p>
+    </div>
+  </details>
+  <details data-claim="search" data-status="PASS">
+    <summary><span class="row-title">検索</span><span class="badge">合格</span></summary>
+    <div class="proof">
+      <dl><div><dt>自己テスト</dt><dd>実行と比較の記録あり</dd></div><div><dt>独立した動作確認</dt><dd>実測が指定条件どおり</dd></div></dl>
+      <p>大文字の検索語でも、対象のメモが1件見つかりました。</p>
+    </div>
+  </details>
+  <details data-claim="export" data-status="PASS">
+    <summary><span class="row-title">書き出し</span><span class="badge">合格</span></summary>
+    <div class="proof">
+      <dl><div><dt>自己テスト</dt><dd>実行と比較の記録あり</dd></div><div><dt>独立した動作確認</dt><dd>実測が指定条件どおり</dd></div></dl>
+      <p>Markdownの見出しとして、指定どおりに書き出せました。</p>
+    </div>
+  </details>
+  <details data-claim="pin" data-status="PASS">
+    <summary><span class="row-title">ピン留め</span><span class="badge">合格</span></summary>
+    <div class="proof">
+      <dl><div><dt>自己テスト</dt><dd>実行と比較の記録あり</dd></div><div><dt>独立した動作確認</dt><dd>実測が指定条件どおり</dd></div></dl>
+      <p>ピン留めの操作後に、ピン留めされた状態を確認できました。</p>
+    </div>
+  </details>
+  <details data-claim="clear" data-status="UNVERIFIED">
+    <summary><span class="row-title">全削除</span><span class="badge unverified">未確認</span></summary>
+    <div class="proof">
+      <dl><div><dt>自己テスト</dt><dd>記録なし</dd></div><div><dt>独立した動作確認</dt><dd>記録なし</dd></div></dl>
+      <p><strong>次に確認すること：</strong>自己テストを追加し、メモが入った状態から全削除し、残りが0件か別に確かめます。</p>
+    </div>
+  </details>
+  <details data-claim="count" data-status="PASS">
+    <summary><span class="row-title">件数</span><span class="badge">合格</span></summary>
+    <div class="proof">
+      <dl><div><dt>自己テスト</dt><dd>実行と比較の記録あり</dd></div><div><dt>独立した動作確認</dt><dd>実測が指定条件どおり</dd></div></dl>
+      <p>2件のメモを入れると、件数は2件でした。</p>
+    </div>
+  </details>
+    </div>
+  </section>
+  <section class="box" aria-labelledby="share-title">
+    <h2 id="share-title">チームのPRには、判定だけ</h2>
+    <p class="box-lead">必要なときに選んでコピー。クリップボードへの自動書き込みや投稿はしません。</p>
+    <pre class="copy-line" tabindex="0" aria-label="手動で選択できる共有用の短文">RunTheClaim｜保留（HOLD）｜申告6件：合格5・要確認0・未確認1
+全削除は自己テスト・独立した動作確認ともに記録なし。未確認は合格に数えていません。
+架空の付属デモの保存結果です。マージの承認ではありません。</pre>
+  </section>
+  <details class="box source">
+    <summary>この見本が示す範囲</summary>
+    <p>同梱の架空メモアプリで実際に行った検査の記録を表示します。開いても実行・通信・入力データの保存はしません。</p>
+    <p>作成役が台本の自動修正デモ、外部のAIや公式クライアントへの接続確認とは別です。記録の出所や改変も確認しません。</p>
+    <p>合格は記録にある条件だけです。採用・公開・マージの判断は人が行います。</p>
+  </details>
+  <footer>RunTheClaim · 架空の付属デモ · 保存された記録の表示</footer>
+</main>
+</body>
+</html>

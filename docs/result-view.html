@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-004YcjwxYJNO8bwTGrV+yR1uEqczqsqHLgvxYd/y93g='; style-src 'sha256-PddfEk5xASGwrMA1C50+Aoq00LgzE5VNXY6vyA4qNzc='; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>手元の確認結果</title>
+<style>
+:root {
+  color-scheme: light;
+  font-family: system-ui, -apple-system, "Hiragino Sans", "Yu Gothic UI", Meiryo, "Noto Sans CJK JP", sans-serif;
+  color: #192b25;
+  background: #f4f6f3;
+  line-height: 1.65;
+  --muted: #455951;
+  --line: #d9e2da;
+  --paper: #fff;
+  --accent: #1a5844;
+  --good: #1b624b;
+  --caution: #774914;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+main { width: min(100%, 660px); margin: 0 auto; padding: 35px 24px 32px; }
+h1, h2, p, dl, dd { margin: 0; }
+h1 { font-size: clamp(1.72rem, 2.5vw + 1rem, 2.5rem); line-height: 1.24; letter-spacing: -.02em; }
+.intro { color: var(--muted); margin-top: 9px; font-size: .95rem; }
+.openbox {
+  margin-top: 23px; padding: 16px; background: var(--paper);
+  border: 1px dashed #8fa69a; border-radius: 13px;
+}
+.openbox.drag { border-color: var(--accent); background: #e7f3ed; }
+.openbox p { margin-top: 7px; font-size: .82rem; color: var(--muted); }
+.toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 3px 8px; padding-top: 6px; }
+.tools { display: flex; flex-wrap: wrap; gap: 3px 8px; }
+button { border: 0; cursor: pointer; font: inherit; font-size: .88rem; font-weight: 700; min-height: 44px; color: var(--accent); border-radius: 7px; }
+button:focus-visible, summary:focus-visible { outline: 3px solid #087957; outline-offset: 3px; }
+.primary { padding: 9px 14px; color: #fff; background: var(--accent); }
+.primary:hover { background: #174a3a; }
+.quiet { background: transparent; padding: 5px 8px; }
+.quiet:hover { background: #e6efe9; }
+.clear { color: var(--muted); }
+.feedback { margin-top: 12px; padding: 12px 13px; border: 1px solid #e3baba; border-radius: 8px; color: #74282b; background: #fff5f4; font-size: .88rem; }
+.panel { margin-top: 10px; border: 1px solid var(--line); border-radius: 13px; background: var(--paper); overflow: hidden; }
+.verdict { padding: 16px 17px 15px; border-inline-start: 4px solid var(--caution); background: #fff6e8; }
+.panel[data-status="PASS"] .verdict { border-inline-start-color: var(--good); background: #eaf5ec; }
+.source { display: block; font-size: .75rem; font-weight: 700; letter-spacing: .05em; color: var(--muted); }
+h2 { margin-top: 3px; font-size: clamp(1.26rem, 1rem + 1.1vw, 1.76rem); line-height: 1.3; }
+.reason { margin-top: 7px; font-size: .88rem; }
+.panel-body { padding: 12px 17px 14px; }
+.counts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.counts > div { padding: 3px 9px 4px; text-align: center; }
+.counts > div + div { border-inline-start: 1px solid var(--line); }
+dt { color: var(--muted); font-weight: 700; font-size: .8rem; }
+dd { font-variant-numeric: tabular-nums; font-size: clamp(1.24rem, 1rem + 1.5vw, 1.7rem); font-weight: 700; line-height: 1.35; }
+.stats, .limits, .idle { color: var(--muted); font-size: .82rem; }
+.stats { margin-top: 10px; }
+.limits, .idle { margin-top: 12px; }
+.help { margin-top: 20px; border-top: 1px solid var(--line); padding-top: 12px; color: var(--muted); font-size: .82rem; }
+summary { min-height: 44px; padding: 7px 4px; cursor: pointer; font-weight: 700; }
+.help p { margin-top: 4px; }
+.sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; border: 0; white-space: nowrap; overflow: hidden; clip-path: inset(50%); }
+@media (min-width: 660px) {
+  main { padding: 52px 24px 42px; }
+  .openbox { display: flex; align-items: center; gap: 12px; }
+  .openbox p { margin-top: 0; }
+}
+@media (max-width: 370px) {
+  main { padding: 24px 15px; }
+  .openbox { padding: 12px; }
+  .quiet { padding-inline: 6px; }
+  .tools { gap: 3px; }
+  .verdict, .panel-body { padding-inline: 12px; }
+}
+</style>
+</head>
+<body>
+<main>
+  <h1>手元の確認結果</h1>
+  <p class="intro">概要ファイルを開いて、何が通り、何がまだ未確認かを見ます。</p>
+  <p id="viewer-fallback" class="feedback">概要ファイルを読むにはブラウザーのJavaScriptが必要です。
+    JavaScriptを使わずに見るなら <a href="claim-coverage-try.html">付属メモの見本</a> を開けます。</p>
+  <section class="openbox" id="drop" aria-label="概要ファイルを開く" hidden>
+    <input type="file" id="file" accept=".json,application/json" hidden>
+    <button type="button" id="open" class="primary">概要ファイルを選ぶ</button>
+    <p>またはここに <b>summary.json</b> をドロップ</p>
+  </section>
+  <div class="toolbar" id="viewer-toolbar" hidden>
+    <div class="tools" role="group" aria-label="合成データのサンプル">
+      <button type="button" class="quiet" id="sample-HOLD">サンプル：保留</button>
+      <button type="button" class="quiet" id="sample-PASS">サンプル：合格</button>
+    </div>
+    <button type="button" class="quiet clear" id="clear" hidden>表示を消す</button>
+  </div>
+  <p id="idle" class="idle" hidden>まだ結果がありません。</p>
+  <p id="feedback" class="feedback" role="alert" hidden></p>
+  <span id="announce" class="sr" role="status" aria-live="polite" aria-atomic="true"></span>
+  <section class="panel" id="panel" aria-labelledby="title-result" hidden>
+    <div class="verdict">
+      <span class="source" id="source"></span>
+      <h2 id="title-result"></h2>
+      <p class="reason" id="reason"></p>
+    </div>
+    <div class="panel-body">
+      <dl class="counts" id="counts">
+        <div><dt>合格</dt><dd id="pass"></dd></div>
+        <div><dt>要確認</dt><dd id="review"></dd></div>
+        <div><dt>未確認</dt><dd id="unverified"></dd></div>
+      </dl>
+      <p class="stats" id="no-counts">判定できた件数は、まだありません。</p>
+      <p class="stats" id="stats"></p>
+    </div>
+  </section>
+  <p class="limits">保存された判定を表示します。出所や動作は再確認しません。採用するかは人が決めます。</p>
+  <details class="help">
+    <summary>ファイルの扱いと次回の開き方</summary>
+    <p>検証条件や元のレポートは開けません。対応するのは、ツールが書き出した結果の概要だけです。検証の実行や途中経過の取得は行いません。</p>
+    <p>読み込んだ情報は送信せず、このページを離れると表示を消します。すぐに消すなら「表示を消す」を使います。</p>
+    <p>次回はこのHTMLを同じ場所から開くか、PCのブラウザでこのページをブックマークしてください。</p>
+  </details>
+</main>
+<script>
+'use strict';
+
+const byId = id => document.getElementById(id);
+const has = (object, key) => Object.hasOwn(object, key);
+const rootKeys = ['schema', 'status', 'counts', 'reason', 'repairs', 'checks'];
+const countKeys = ['pass', 'review', 'unverified'];
+const reasons = Object.freeze({
+  verified: '記録上、指定されたチェックはすべて通りました。',
+  review: '要確認か未確認の項目が残っています。',
+  permission: '必要な権限がそろわず、検証を止めました。',
+  evidence: '判定に必要な実行記録が足りません。',
+  adapter_error: '接続処理で問題が起き、検証を止めました。',
+  timeout: '制限時間内に検証が終わりませんでした。',
+  scope_changed: '検証の条件が途中で変わったため、止めました。',
+  no_progress: '同じ指摘が続くか、直した箇所に問題が戻ったため、止めました。',
+  repair_limit: '修正回数の上限に達しました。'
+});
+const samples = Object.freeze({
+  HOLD: { schema:1, status:'HOLD', counts:{pass:1,review:4,unverified:1}, reason:'review', repairs:0, checks:1 },
+  PASS: { schema:1, status:'PASS', counts:{pass:6,review:0,unverified:0}, reason:'verified', repairs:1, checks:2 }
+});
+const MAX_BYTES = 16384;
+const MAX_CLAIMS = 100;
+const keysAre = (value, keys) => value !== null && typeof value === 'object' && !Array.isArray(value) &&
+  Object.keys(value).length === keys.length && keys.every(key => has(value, key));
+const boundedInt = (value, max) => Number.isSafeInteger(value) && value >= 0 && value <= max;
+
+function summary(value) {
+  if (!keysAre(value, rootKeys) || value.schema !== 1 ||
+      (value.status !== 'PASS' && value.status !== 'HOLD') ||
+      typeof value.reason !== 'string' || !has(reasons, value.reason) ||
+      !keysAre(value.counts, countKeys) ||
+      !countKeys.every(key => boundedInt(value.counts[key], MAX_CLAIMS))) return null;
+  const total = countKeys.reduce((n, key) => n + value.counts[key], 0);
+  if (total > MAX_CLAIMS) return null;
+  const oneCheck = value.repairs === null && value.checks === null;
+  if (!oneCheck && (!boundedInt(value.repairs, 3) || !boundedInt(value.checks, 4) ||
+      value.checks < value.repairs || value.checks > value.repairs + 1 ||
+      (value.checks === 0 && total !== 0))) return null;
+  if (value.status === 'PASS') {
+    if (value.reason !== 'verified' || value.counts.pass === 0 ||
+        value.counts.review !== 0 || value.counts.unverified !== 0 ||
+        (!oneCheck && value.checks !== value.repairs + 1)) return null;
+  } else if (value.reason === 'verified') return null;
+  return value;
+}
+
+function parseSummary(source) {
+  const value = JSON.parse(source);
+  // JSON.parse keeps the last of duplicate keys. For this DTO every field
+  // name is unique, including within counts, so reject repeats rather than
+  // silently interpreting a report with two contradictory decisions.
+  const seen = new Set();
+  for (const token of source.matchAll(/"(?:[^"\\]|\\[\s\S])*"/gu)) {
+    if (!/^\s*:/.test(source.slice(token.index + token[0].length))) continue;
+    const key = JSON.parse(token[0]);
+    if (seen.has(key)) return null;
+    seen.add(key);
+  }
+  return summary(value);
+}
+
+const input = byId('file');
+const drop = byId('drop');
+const panel = byId('panel');
+const feedback = byId('feedback');
+const idle = byId('idle');
+const clearButton = byId('clear');
+const announce = byId('announce');
+let generation = 0;
+
+function reset() {
+  generation++;
+  input.value = '';
+  drop.classList.remove('drag');
+  panel.hidden = true;
+  panel.removeAttribute('data-status');
+  clearButton.hidden = true;
+  feedback.hidden = true;
+  feedback.textContent = '';
+  for (const id of ['source', 'title-result', 'reason', 'pass', 'review', 'unverified', 'stats']) byId(id).textContent = '';
+  idle.hidden = false;
+  idle.textContent = 'まだ結果がありません。';
+  announce.textContent = '';
+}
+function rejected(message) {
+  idle.hidden = true;
+  feedback.textContent = message;
+  feedback.hidden = false;
+  clearButton.hidden = false;
+}
+function render(result, sample = false) {
+  const passed = result.status === 'PASS';
+  const total = countKeys.reduce((n, key) => n + result.counts[key], 0);
+  panel.dataset.status = result.status;
+  byId('source').textContent = sample ? 'サンプル（架空のデータ）' : '読み込んだ概要';
+  byId('title-result').textContent = passed ? '指定した範囲で合格' : '保留：人の確認が必要';
+  byId('reason').textContent = reasons[result.reason];
+  for (const id of countKeys) byId(id).textContent = String(result.counts[id]);
+  byId('counts').hidden = total === 0;
+  byId('no-counts').hidden = total !== 0;
+  const stats = byId('stats');
+  stats.hidden = result.checks === null;
+  if (!stats.hidden) stats.textContent = '修正 ' + result.repairs + ' 回 ／ 検証 ' + result.checks + ' 回';
+  idle.hidden = true;
+  feedback.hidden = true;
+  panel.hidden = false;
+  clearButton.hidden = false;
+  announce.textContent = (sample ? 'サンプル。' : '') + (passed ? '指定した範囲で合格。' : '保留。') +
+    (total === 0 ? '件数はまだありません。' : '合格 ' + result.counts.pass +
+      ' 件、要確認 ' + result.counts.review + ' 件、未確認 ' + result.counts.unverified + ' 件。');
+}
+
+const formatError = 'このファイルは結果の概要として読み込めません。検証ツールが作った summary.json を選んでください。';
+async function openFiles(files) {
+  reset();
+  const current = generation;
+  if (files.length !== 1) {
+    rejected('概要ファイルを1つだけ選んでください。');
+    return;
+  }
+  const file = files[0];
+  if (file.size === 0 || file.size > MAX_BYTES) {
+    rejected('空、または16 KBを超えるファイルは読み込めません。概要ファイルを選んでください。');
+    return;
+  }
+  idle.textContent = '概要を読み込んでいます。';
+  try {
+    const result = parseSummary(await file.text());
+    if (current !== generation) return;
+    if (!result) rejected(formatError);
+    else render(result);
+  } catch {
+    if (current === generation) rejected(formatError);
+  }
+}
+
+byId('open').addEventListener('click', () => input.click());
+input.addEventListener('change', () => { if (input.files.length) openFiles(Array.from(input.files)); });
+for (const id of ['HOLD', 'PASS']) {
+  byId('sample-' + id).addEventListener('click', () => {
+    reset();
+    const sample = summary(samples[id]);
+    if (sample) render(sample, true);
+  });
+}
+clearButton.addEventListener('click', () => { reset(); byId('open').focus(); });
+function isFileDrag(event) { return Array.from(event.dataTransfer?.types || []).includes('Files'); }
+for (const kind of ['dragenter','dragover']) {
+  drop.addEventListener(kind, event => {
+    if (!isFileDrag(event)) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = 'copy';
+    drop.classList.add('drag');
+  });
+}
+drop.addEventListener('dragleave', event => {
+  if (!event.relatedTarget || !drop.contains(event.relatedTarget)) drop.classList.remove('drag');
+});
+drop.addEventListener('drop', event => {
+  if (!isFileDrag(event)) return;
+  event.preventDefault();
+  openFiles(Array.from(event.dataTransfer.files));
+});
+// A file dropped outside the marked area should not replace this page.
+document.addEventListener('dragover', event => { if (isFileDrag(event)) event.preventDefault(); });
+document.addEventListener('drop', event => { if (isFileDrag(event)) event.preventDefault(); });
+window.addEventListener('pagehide', reset);
+// Reveal controls only after they work, including when local policy disables JavaScript.
+byId('viewer-fallback').hidden = true;
+drop.hidden = false;
+byId('viewer-toolbar').hidden = false;
+idle.hidden = false;
+</script>
+</body>
+</html>

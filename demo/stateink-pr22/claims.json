@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "artifact": "head-context.txt",
+  "checks": "manual-provenance.txt",
+  "evidence": "run.json",
+  "claims": [
+    {
+      "id": "size",
+      "claim": "3つの状態と3つの遷移がある",
+      "input": "公開された手描き3状態の同一gold fixture（PR #22 after）",
+      "expect": "states:3;transitions:3"
+    },
+    {
+      "id": "state-names",
+      "claim": "状態名が期待した3つに一致する",
+      "input": "公開された手描き3状態の同一gold fixture（PR #22 after）",
+      "expect": "DISPENSE|PAID|WAITING"
+    },
+    {
+      "id": "event-labels",
+      "claim": "イベント名が期待した3つに一致する",
+      "input": "公開された手描き3状態の同一gold fixture（PR #22 after）",
+      "expect": "COIN|FINISH|SELECT"
+    },
+    {
+      "id": "no-fourth-state",
+      "claim": "PAID内の文字を4つ目の状態にしない",
+      "input": "公開された手描き3状態の同一gold fixture（PR #22 after）",
+      "expect": 0
+    },
+    {
+      "id": "undirected-cycle",
+      "claim": "向きを外した3つの接続が期待した組み合わせに一致する",
+      "input": "公開された手描き3状態の同一gold fixture（PR #22 after）",
+      "expect": 3
+    },
+    {
+      "id": "arrow-direction",
+      "claim": "自動認識した3本の向きがすべて期待どおり",
+      "input": "公開された手描き3状態の同一gold fixture（PR #22 after）",
+      "expect": 3
+    },
+    {
+      "id": "manual-fix-export",
+      "claim": "Reviewで向きを直した後の出力で3本すべてが期待した向きになる",
+      "input": "公開された手描き3状態の同一gold fixture（PR #22 after）",
+      "expect": 3
+    }
+  ]
+}

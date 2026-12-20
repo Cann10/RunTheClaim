@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Notebook release demo</title>
+<label>Notebook <select id="book"><option>Inbox</option><option>Travel</option></select></label>
+<p role="status" id="loaded"></p>
+<ul id="notes" aria-label="Saved notes"></ul>
+<!-- Intentional demo defect: mouse-only button, no tabindex or keyboard handling -->
+<span id="tactile-preview" role="button" aria-label="Preview paper sound">Preview paper sound</span>
+<script>
+  const key='notebook';
+  const old=JSON.parse(localStorage.getItem(key)||'{"schema":2,"entries":[]}');
+  const entries=old.schema===1 ? old.notes.map(text=>({text})) : old.entries;
+  localStorage.setItem(key,JSON.stringify({schema:2,entries}));
+  for(const {text} of entries){
+    const li=document.createElement('li'); li.textContent=text; document.querySelector('#notes').append(li);
+  }
+  const select=document.querySelector('#book');
+  if(new URL(location.href).searchParams.get('book')==='Travel')select.value='Travel';
+  document.querySelector('#loaded').textContent=select.value+' ready';
+  document.querySelector('#tactile-preview').onclick=()=>{document.querySelector('#loaded').textContent='Preview played'};
+</script>
+</html>
+

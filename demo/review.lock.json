@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "policyHash": "ad7e4c36c342309fa399cea1c402aab1828735559fa77090a0932832750acc2f",
+  "gates": {
+    "save-migration": "bdaa4d9320c3d9bc8b2e2f4c59b8d279e8b57058d3ebf907f1f4e9c5affc3139",
+    "first-link": "b996452887c7f9106d578092b7a312c7456f0b638d8d8ac98eb194ffdc070767",
+    "keyboard-preview": "a05977b4baaafc11666465948fad521264077f87aa64659eb39aab4b87f7cbab"
+  },
+  "tasks": {
+    "desktop": {
+      "preview": "bb974ece745662cfc672871161e8cc5b6324f5731296060a9d95480806fb8c6e"
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "states": [
+    {
+      "id": "qa-a",
+      "name": "A",
+      "position": {
+        "x": 25,
+        "y": 60
+      },
+      "initial": true,
+      "final": false
+    },
+    {
+      "id": "qa-b",
+      "name": "B",
+      "position": {
+        "x": 265,
+        "y": 60
+      },
+      "initial": false,
+      "final": true
+    }
+  ],
+  "transitions": [
+    {
+      "id": "qa-link",
+      "from": "qa-b",
+      "to": "qa-a",
+      "event": "qa_step"
+    }
+  ]
+}

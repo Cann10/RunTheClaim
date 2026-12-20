@@ -1,0 +1,1 @@
+export const pinnedOracle='0853702db15976fc59638e3feeeca0baa323d15c1069eab7435fb8c85eb75199';

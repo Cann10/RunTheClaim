@@ -1,0 +1,945 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CRud1Ovn9kwU7sUP8mY3GzbChXHAliXu8hwt0ijCYOk='; style-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'">
+<title>RunTheClaim｜StateInkの前後を比較</title>
+<style>
+:root{color-scheme:light;--paper:#fff;--bg:#edf3f6;--ink:#123148;--muted:#425c70;--edge:#c5d6df;--navy:#15364e;--blue:#155b81;--focus:#075aa5;--soft:#edf5fa;--caution:#664012;--warm:#fff1d1;--green:#174e3d;--mint:#e6f1ea}
+*{box-sizing:border-box}
+html{scroll-padding-block-start:.7rem}
+body{background:var(--bg);color:var(--ink);font:16px/1.56 system-ui,-apple-system,"Hiragino Sans","Yu Gothic",Meiryo,sans-serif;margin:0}
+[hidden]{display:none!important}
+main{max-width:48rem;margin:0 auto;padding:clamp(.72rem,3.5vw,1.5rem)}
+header,.panel{background:var(--paper);border:1px solid var(--edge);border-radius:.9rem;padding:clamp(.84rem,3.5vw,1.35rem)}
+header{color:#f7fbff;background:var(--navy);border-color:var(--navy)}
+header h1{font-size:clamp(1.36rem,5vw,2.06rem);line-height:1.26;margin:.34rem 0 .52rem;text-wrap:balance}
+.eyebrow{font-size:.82rem;color:#d4e6f5;font-weight:710;letter-spacing:.02em}
+header p{max-width:38rem}
+header .intro{color:#e1edf5;font-size:.92rem}
+p,h2,h3{margin:0}
+h2{font-size:1.14rem;line-height:1.37}
+h3{font-size:1rem}
+.step-number{display:inline-grid;place-items:center;inline-size:1.8rem;block-size:1.8rem;border-radius:.45rem;background:var(--soft);color:var(--navy);font-size:.83rem;font-weight:825;margin-inline-end:.36rem;vertical-align:middle}
+.panel,.status{margin-top:.68rem}
+.entry-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem;margin-top:.66rem}
+.entry-actions .button{display:grid;justify-items:start;align-content:center;min-block-size:64px;text-align:start;padding:.53rem .62rem;line-height:1.36}
+.entry-actions .button small{font-size:.76rem;font-weight:570;margin-top:.13rem}
+.entry-actions .button[aria-pressed="true"]{border:2px solid var(--focus);box-shadow:inset 0 0 0 1px var(--paper)}
+.sample-card{border:1px solid #b7d0df;background:var(--soft);border-radius:.58rem;padding:.64rem;margin-top:.65rem}
+.sample-direction{font-size:1.2rem;font-weight:810;margin-top:.14rem}
+.source-label{display:inline-block;font-size:.8rem;font-weight:770;color:var(--navy);background:var(--soft);border:1px solid var(--edge);padding:.19rem .47rem;border-radius:.43rem;margin-bottom:.29rem}
+.result-observed{margin:.55rem 0 0;font-size:.88rem;color:var(--ink);font-weight:720;overflow-wrap:anywhere}
+#result-title{scroll-margin-block-start:1rem}
+#result-title:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+@media (max-width:25rem){.entry-actions{grid-template-columns:1fr}}
+.help{font-size:.89rem;color:var(--muted);margin:.35rem 0 .65rem}
+.choice{display:grid;gap:.38rem;margin-top:.65rem}
+.choice label{font-size:.9rem;font-weight:760}
+.control{display:block;inline-size:100%;max-inline-size:100%;min-inline-size:0;min-block-size:44px;border:1px solid #8daebb;border-radius:.52rem;background:#fff;color:var(--ink);font:inherit;padding:.46rem .54rem}
+.control:focus,.button:focus,summary:focus,a:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.control[disabled],.button[disabled]{opacity:.71;cursor:not-allowed}
+input[type="file"]{font-size:.88rem}
+input::file-selector-button{border:0;border-radius:.38rem;background:var(--soft);color:var(--navy);font:inherit;font-weight:730;padding:.39rem .58rem;margin-inline-end:.54rem}
+select{min-inline-size:0}
+.expect-grid{display:grid;gap:.54rem;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+fieldset{border:0;padding:0;margin:0;min-inline-size:0}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-top:.74rem}
+.button{min-block-size:44px;border:1px solid #8daebb;border-radius:.54rem;background:#fff;color:var(--navy);font:inherit;font-weight:760;padding:.47rem .67rem;text-align:center;cursor:pointer}
+.button.primary{border-color:var(--navy);background:var(--navy);color:#fff}
+.scope-lock,.status{border:1px solid var(--edge);border-radius:.62rem;padding:.53rem .61rem}
+.scope-lock{background:var(--soft);font-size:.88rem;margin-top:.7rem;overflow-wrap:anywhere}
+.scope-lock[data-tone="check"]{background:var(--warm);color:var(--caution);border-color:#dec9a1}
+.status{background:var(--soft);font-size:.91rem;color:var(--ink)}
+.status[data-tone="hold"]{background:var(--warm);color:var(--caution);border-color:#dec9a1}
+.status[data-tone="pass"]{background:var(--mint);color:var(--green);border-color:#adccba}
+.result-intro{margin-top:.36rem;color:var(--muted);font-size:.93rem;overflow-wrap:anywhere}
+.totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.39rem;margin:.66rem 0 .75rem}
+.totals div{padding:.48rem .3rem;border:1px solid var(--edge);border-radius:.5rem;background:var(--soft);text-align:center}
+.totals dt{font-size:.82rem;font-weight:740;color:var(--muted)}
+.totals dd{font-size:1.27rem;font-weight:850;margin:0;line-height:1.3;font-variant-numeric:tabular-nums}
+.rows{list-style:none;margin:0;padding:0;display:grid;gap:.46rem}
+.rows li{padding:.59rem .58rem;border:1px solid var(--edge);border-radius:.52rem;overflow-wrap:anywhere}
+.row-title{display:flex;gap:.45rem;flex-wrap:wrap;align-items:baseline;justify-content:space-between}
+.row-name{font-size:.92rem}
+.row-status{font-weight:780;font-size:.8rem;border-radius:6px;padding:.1rem .39rem;background:var(--soft);color:var(--navy)}
+.row-status[data-kind="PASS"]{background:var(--mint);color:var(--green)}
+.row-status[data-kind="REVIEW"]{background:var(--warm);color:var(--caution)}
+.rows li p{margin-top:.29rem;color:var(--muted);font-size:.9rem}
+.next{margin-top:.7rem;padding:.55rem .6rem;background:var(--soft);border-radius:.52rem;overflow-wrap:anywhere}
+.limit{margin-top:.5rem;font-size:.84rem;color:var(--muted);overflow-wrap:anywhere}
+code{overflow-wrap:anywhere}
+footer{padding:.68rem .2rem .15rem;color:var(--muted);font-size:.83rem}
+@media (max-width:23rem){.expect-grid{grid-template-columns:1fr}.actions .primary{inline-size:100%}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <p class="eyebrow">RunTheClaim　|　ブラウザー内で比較</p>
+  <h1>StateInkの前後を比べる</h1>
+  <p class="intro">矢印の向きは書き出しにも反映された？ 2つのJSONで、指定した遷移1本を照合します。通信やStateInk・OCRの実行はしません。</p>
+</header>
+<section class="panel" id="fallback" aria-labelledby="fallback-title">
+  <h2 id="fallback-title">この比較画面にはJavaScriptが必要です</h2>
+  <p class="help">比較を実行せずに結果だけ見る場合は、配布ZIPにある <code>docs/stateink-comparison-demo.html</code> を開いてください。</p>
+</section>
+<div id="app" hidden>
+  <section class="panel" aria-labelledby="entry-title">
+    <h2 id="entry-title">見本から、自分のファイルへ</h2>
+    <p class="help">見本はJSONもNode.jsも不要です。切り替えると選択と結果は消えます。</p>
+    <div class="entry-actions" role="group" aria-label="比較に使うデータ">
+      <button id="mode-sample" class="button primary" type="button" aria-pressed="false" aria-controls="workflow">付属の見本を試す<small>ファイル不要</small></button>
+      <button id="mode-own" class="button" type="button" aria-pressed="false" aria-controls="workflow">自分のJSONを比べる<small>StateInkの書き出し2つ</small></button>
+    </div>
+  </section>
+  <div id="workflow" hidden>
+  <section class="panel" aria-labelledby="before-title">
+    <h2 id="before-title" tabindex="-1"><span class="step-number" aria-hidden="true">1</span><span id="before-title-label">前のファイルを選ぶ</span></h2>
+    <div id="before-own">
+      <div class="choice">
+        <label for="before">StateInkで書き出した前のJSON</label>
+        <input id="before" class="control" type="file" accept=".json,application/json" aria-describedby="before-help">
+      </div>
+      <p class="help" id="before-help">端末内で読み取ります。書き出したファイルは変更しません。</p>
+    </div>
+    <div class="sample-card" id="sample-before" hidden>
+      <p id="sample-before-order"></p>
+      <p class="sample-direction" id="sample-before-direction"></p>
+      <div class="actions"><button id="sample-swap" class="button" type="button">前後を入れ替える</button></div>
+      <p class="help">入れ替えると条件と結果は消えます。同じ期待で比べ直すと、順序の違いが分かります。</p>
+    </div>
+  </section>
+  <section class="panel" id="scope" aria-labelledby="scope-title">
+    <h2 id="scope-title"><span class="step-number" aria-hidden="true">2</span>期待する向きを固定する</h2>
+    <p class="help" id="scope-help">前のファイルから対象を選び、後のファイルを開く前に期待する向きを決めます。</p>
+    <fieldset id="scope-fields" aria-labelledby="scope-title" aria-describedby="scope-help" disabled>
+      <div class="choice">
+        <label for="transition">対象の遷移</label>
+        <select id="transition" class="control" disabled><option value="">前のJSONを選ぶと候補が出ます</option></select>
+      </div>
+      <div class="expect-grid">
+        <div class="choice">
+          <label for="expect-from">期待する移動元</label>
+          <select id="expect-from" class="control" disabled><option value="">移動元を選ぶ</option></select>
+        </div>
+        <div class="choice">
+          <label for="expect-to">期待する移動先</label>
+          <select id="expect-to" class="control" disabled><option value="">移動先を選ぶ</option></select>
+        </div>
+      </div>
+    </fieldset>
+    <p id="scope-preview" class="scope-lock" hidden></p>
+    <div class="actions" id="own-lock">
+      <button id="lock" class="button primary" type="button" aria-describedby="scope-preview" disabled>この条件を固定</button>
+    </div>
+    <div class="actions" id="sample-options" role="group" aria-label="見本で期待する向き" hidden>
+      <button id="sample-expect-reverse" class="button primary" type="button" disabled>B → A を条件にする</button>
+      <button id="sample-expect-forward" class="button" type="button" disabled>A → B を条件にする</button>
+    </div>
+    <div class="actions" id="unlock-wrap" hidden>
+      <button id="unlock" class="button" type="button">条件を変更</button>
+    </div>
+    <p id="locked-scope" class="scope-lock" hidden></p>
+  </section>
+  <section class="panel" aria-labelledby="after-title">
+    <h2 id="after-title"><span class="step-number" aria-hidden="true">3</span><span id="after-title-label">後のファイルを選ぶ</span></h2>
+    <div class="choice" id="after-own">
+      <label for="after">StateInkで書き出した後のJSON</label>
+      <input id="after" class="control" type="file" accept=".json,application/json" aria-describedby="after-help" disabled>
+    </div>
+    <p class="help" id="after-help">先に比較の条件を固定してください。</p>
+    <div class="actions" id="sample-actions" hidden>
+      <button id="sample-after-pair" class="button primary" type="button" disabled>組になる見本で照合</button>
+      <button id="sample-after-same" class="button" type="button" disabled>同じ「前」で照合</button>
+    </div>
+    <div class="actions" id="own-after-actions">
+      <button id="clear-after" class="button" type="button" hidden>後のファイルを外す</button>
+      <button id="reset" class="button" type="button" hidden>最初から選び直す</button>
+    </div>
+  </section>
+  <p class="status" id="status" aria-live="polite" aria-atomic="true" role="status">まず前のJSONを選んでください。</p>
+  <section class="panel" id="result" aria-labelledby="result-title" hidden>
+    <p class="source-label" id="result-origin"></p>
+    <h2 id="result-title" tabindex="-1"></h2>
+    <p class="result-intro" id="result-scope"></p>
+    <p class="result-observed" id="result-observed" hidden></p>
+    <dl class="totals" aria-label="照合条件の内訳">
+      <div><dt>合格</dt><dd id="count-pass"></dd></div>
+      <div><dt>要確認</dt><dd id="count-review"></dd></div>
+      <div><dt>未確認</dt><dd id="count-unverified"></dd></div>
+    </dl>
+    <p class="next" id="result-next"></p>
+    <div class="actions" id="sample-result-actions" hidden>
+      <button id="sample-compare-again" class="button" type="button">別の見本で照合する</button>
+      <button id="sample-to-own" class="button primary" type="button">自分のJSONに切り替える</button>
+    </div>
+    <ul class="rows" id="result-rows"></ul>
+    <p class="limit" id="result-limit"></p>
+  </section>
+  </div>
+</div>
+<footer>ファイルや結果は送信・保存しません。見本と自分のファイルを切り替えると、比較の選択と結果は消えます。</footer>
+</main>
+<script>
+(()=>{
+'use strict';
+const rtcCore = (() => {
+// The same pure data parser and one-transition rules run in Node and in
+// the offline browser tool. Nothing here accesses files, network or programs.
+const maxStateInkBytes=1024*1024;
+const object=x=>x&&typeof x==='object'&&!Array.isArray(x);
+const exact=(x,required,optional=[])=>object(x)&&required.every(k=>Object.hasOwn(x,k))&&
+  Object.keys(x).every(k=>required.includes(k)||optional.includes(k));
+const printable=/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]|\p{Surrogate}/u;
+const text=(s,max)=>typeof s==='string'&&[...s].length<=max&&!printable.test(s);
+const token=(s,max=200)=>text(s,max)&&s.trim().length>0;
+const fault=tag=>{throw new Error(tag);};
+
+function uniqueJSON(text){
+  // After normal JSON validation, track decoded field names per object.
+  // Native exports have unique fields; never silently take the last copy.
+  const data=JSON.parse(text);
+  const objects=[],colon=/\s*:/uy;
+  for(const {0:part,index} of text.matchAll(/"(?:[^"\\]|\\[\s\S])*"|[\[\]{}]/gu)){
+    if(part==='{')objects.push(new Set());
+    else if(part==='[')objects.push(null);
+    else if(part==='}'||part===']')objects.pop();
+    else if(objects.at(-1)){
+      colon.lastIndex=index+part.length;
+      if(colon.test(text)){
+        const name=JSON.parse(part),current=objects.at(-1);
+        if(current.has(name))fault('ambiguous');
+        current.add(name);
+      }
+    }
+  }
+  return data;
+}
+function stateShape(x){
+  return exact(x,['id','name','position'],['initial','final'])&&token(x.id)&&text(x.name,256)&&
+    exact(x.position,['x','y'])&&Number.isFinite(x.position.x)&&Number.isFinite(x.position.y)&&
+    ['initial','final'].every(k=>!Object.hasOwn(x,k)||typeof x[k]==='boolean');
+}
+function indexes(data){
+  if(!exact(data,['states','transitions'])||!Array.isArray(data.states)||!Array.isArray(data.transitions))fault('format');
+  const states=new Map(),edges=new Map();
+  for(const state of data.states){
+    if(!stateShape(state))fault('format');
+    if(states.has(state.id))fault('duplicates');
+    states.set(state.id,state);
+  }
+  for(const edge of data.transitions){
+    if(!exact(edge,['id','from','to','event'])||!token(edge.id)||!token(edge.from)||!token(edge.to)||!text(edge.event,256))
+      fault('format');
+    if(edges.has(edge.id))fault('duplicates');
+    if(!states.has(edge.from)||!states.has(edge.to))fault('dangling');
+    edges.set(edge.id,edge);
+  }
+  return {states,edges};
+}
+const instructions={
+  file:['が開けません。場所を確認し、StateInkの「JSON」で書き出した元ファイルを指定してください。',
+    ' cannot be read. Check its location and choose an unchanged StateInk JSON export.'],
+  bound:['は通常のファイル（1 MiB以内）にしてください。',' must be a regular file of at most 1 MiB.'],
+  text:['はUTF-8のJSONとして読めません。元の書き出しを保存し直してください。',
+    ' is not readable UTF-8 JSON. Download the original export again.'],
+  ambiguous:['に同じ項目名が重複しています。編集していない書き出しを使ってください。',
+    ' contains duplicate JSON fields. Use an unchanged export.'],
+  duplicates:['に重複IDがあります。状態／遷移のIDが一意の図を書き出してください。',
+    ' has duplicate IDs. Export a graph with unique state and transition IDs.'],
+  dangling:['に対応する状態がない矢印があります。図の接続を確認して書き出してください。',
+    ' has a transition referencing a missing state. Check the graph and export again.'],
+  format:['は対応形式ではありません。「EXPORT」の「JSON」で図を書き出してください。',
+    ' does not match the supported StateInk structure. Use the JSON export button.'],
+};
+function stateInkInputError(side,type,en=false){
+  const stem=en?(side==='before'?'Before export':'After export'):(side==='before'?'反転前のファイル':'反転後のファイル');
+  return new Error(stem+instructions[type][en?1:0]);
+}
+function parseStateInkExport(bytes,side,en=false){
+  if(!(bytes instanceof Uint8Array)||bytes.byteLength>maxStateInkBytes)
+    throw stateInkInputError(side,'bound',en);
+  let data;
+  try{data=uniqueJSON(new TextDecoder('utf-8',{fatal:true}).decode(bytes));}
+  catch(e){throw stateInkInputError(side,e?.message==='ambiguous'?'ambiguous':'text',en);}
+  try{return indexes(data);}
+  catch(e){throw stateInkInputError(side,Object.hasOwn(instructions,e?.message)?e.message:'format',en);}
+}
+
+const verdict=(status,reason)=>({status,reason});
+const pair=(edge,from,to)=>edge?.from===from&&edge?.to===to;
+const sameState=(a,b)=>a.name===b.name&&a.position.x===b.position.x&&a.position.y===b.position.y&&
+  Boolean(a.initial)===Boolean(b.initial)&&Boolean(a.final)===Boolean(b.final);
+function directional(snapshot,edge,from,to){
+  if(!edge)return verdict('UNVERIFIED','edge_missing');
+  if(!snapshot.states.has(from)||!snapshot.states.has(to))return verdict('UNVERIFIED','expected_state_missing');
+  return pair(edge,from,to)?verdict('PASS','direction_matched'):verdict('REVIEW','direction_differs');
+}
+function preserve(before,after,a,b,from,to){
+  if(!a||!b||![before,after].every(s=>s.states.has(from)&&s.states.has(to)))
+    return verdict('UNVERIFIED','identity_missing');
+  if(![a,b].every(e=>pair(e,from,to)||pair(e,to,from)))return verdict('REVIEW','other_endpoints');
+  if(a.event!==b.event)return verdict('REVIEW','event_changed');
+  if(![from,to].every(k=>sameState(before.states.get(k),after.states.get(k))))
+    return verdict('REVIEW','state_changed');
+  return verdict('PASS','transition_preserved');
+}
+function validateStateInkIntent({transition,from,to,en=false}){
+  if(![transition,from,to].every(v=>token(v))||from===to)
+    throw new Error(en?'Provide one transition ID and two different expected state IDs (after: FROM TO).':
+      '遷移IDを1つ、反転後の移動元・移動先に異なる状態IDを指定してください。');
+}
+function compareStateInkData(before,after,{transition,from,to,sameBytes=false,en=false}){
+  validateStateInkIntent({transition,from,to,en});
+  const a=before.edges.get(transition),b=after.edges.get(transition);
+  const items=[
+    {id:'before-direction',...directional(before,a,to,from)},
+    {id:'after-direction',...directional(after,b,from,to)},
+    {id:'transition-identity',...preserve(before,after,a,b,from,to)},
+  ];
+  const counts={pass:0,review:0,unverified:0};
+  for(const item of items)counts[item.status.toLowerCase()]++;
+  const status=counts.pass===3?'PASS':'HOLD';
+  let next='scope_complete';
+  if(status!=='PASS'){
+    if(sameBytes)next='same_files';
+    else if(pair(a,from,to)&&pair(b,to,from))next='check_file_order';
+    else if(!a||!b)next='find_selected_edge';
+    else if(items.some(item=>item.reason==='expected_state_missing'))next='check_expected_states';
+    else if(items[0].status!=='PASS')next='capture_before';
+    else if(items[1].status!=='PASS')next='capture_after';
+    else next='isolate_direction_change';
+  }
+  return {schema:1,kind:'stateink_export_pair',scope:'one_declared_transition',status,counts,items,next,
+    source:{mode:'saved_json_only',stateInkExecuted:false,ocrExecuted:false,networkUsed:false,originAuthenticated:false}};
+}
+
+return Object.freeze({maxStateInkBytes,stateInkInputError,parseStateInkExport,validateStateInkIntent,compareStateInkData});
+})();
+const rtcView = (() => {
+// Localized strings for the bounded comparison model; never user data.
+const names={
+  'before-direction':['反転前：期待と逆の向き','Before: opposite to the expected final direction'],
+  'after-direction':['反転後：指定どおりの向き','After: matches the expected final direction'],
+  'transition-identity':['同じ矢印・イベント・端点状態','Same transition, event and endpoint states'],
+};
+const reasons={
+  direction_matched:['書き出しの向きが、この段階の条件と一致しました。','The export direction matches this stage.'],
+  direction_differs:['書き出しの向きが、この段階の条件と異なります。','The export direction differs from this stage.'],
+  edge_missing:['指定した矢印IDが、このファイルにありません。','The selected transition ID is absent from this file.'],
+  expected_state_missing:['指定した移動元または移動先の状態IDが、このファイルにありません。','An expected endpoint state ID is missing from this file.'],
+  identity_missing:['両方に同じ矢印IDと指定した端点が揃っていません。','The same transition and expected endpoint states are not available in both files.'],
+  other_endpoints:['指定した2状態以外につながるか、自己ループになっています。','At least one edge connects other endpoints or is a self-loop.'],
+  event_changed:['同じ矢印IDでも、イベントが変わっています。','The event changed on the same transition ID.'],
+  state_changed:['指定した状態の名前・位置・開始／終了設定のいずれかが変わっています。','A selected state name, position, initial flag or final flag changed.'],
+  transition_preserved:['矢印ID・イベントと、指定した2状態の属性は同じです。','The transition ID, event and attributes of the two selected states are unchanged.'],
+};
+const guidance={
+  scope_complete:['合格は指定した矢印1本だけです。他の矢印、OCR、実行や挙動は別途確かめてください。','PASS is limited to the selected arrow. Check other arrows, OCR and runtime behavior separately.'],
+  same_files:['2ファイルの内容が同じです。反転前を残し、反転を確定した後のJSONを別名で書き出してください。','The two files have identical bytes. Keep the before file and export the confirmed reversal under a new name.'],
+  check_file_order:['前後の指定順か、反転後の期待方向を確認してください。','Check the before/after argument order and the expected final direction.'],
+  find_selected_edge:['両ファイルの transitions に、同じ矢印IDがあるか確認してください。','Check that the same transition ID exists in both exports.'],
+  check_expected_states:['表示名ではなく、両ファイルの states にある状態IDを指定してください。','Use the state IDs in both exports, not their display names.'],
+  capture_before:['事前に決めた条件と、反転前に書き出したJSONを確認してください。','Check the predeclared direction and obtain the export from before reversal.'],
+  capture_after:['Reviewで反転し、Editorへ確定した後に改めてJSONを書き出してください。','Reverse in Review, confirm it in Editor, and export JSON again.'],
+  isolate_direction_change:['状態を移動・改名したりイベントを変えたりせず、矢印の向きだけを変えた前後のJSONを取り直してください。','Re-export a pair where only the direction changes; leave the event and endpoint states as they were.'],
+};
+const labels={PASS:['合格','PASS'],REVIEW:['要確認','Needs review'],UNVERIFIED:['未確認','Unverified']};
+const title={
+  PASS:['指定した矢印1本は条件どおり。','The selected transition meets the three conditions.'],
+  HOLD:['指定した矢印1本は、まだ保留。','The selected transition is still on hold.'],
+};
+const scope=['保存済みJSON 2ファイルの照合だけ。StateInk・OCRは実行していません。',
+  'Compares only two saved JSON files. It does not run StateInk or OCR.'];
+function stateInkPairPresentation(x,en=false){
+  const i=en?1:0;
+  return {heading:title[x.status][i],scope:scope[i],counts:x.counts,
+    rows:x.items.map(item=>({name:names[item.id][i],status:item.status,statusLabel:labels[item.status][i],reason:reasons[item.reason][i]})),
+    next:{label:en?'Next:':'次にすること：',message:guidance[x.next][i]},
+    limit:en?'File origin, screen interactions, rendering, the rest of the graph and the live deployment are not verified.':'ファイルの発行元、画面操作・描画、図全体、公開版の動作は証明しません。'};
+}
+
+return Object.freeze({stateInkPairPresentation});
+})();
+const rtcSamples=Object.freeze({"before":"ewogICJzdGF0ZXMiOiBbCiAgICB7CiAgICAgICJpZCI6ICJxYS1hIiwKICAgICAgIm5hbWUiOiAiQSIsCiAgICAgICJwb3NpdGlvbiI6IHsKICAgICAgICAieCI6IDI1LAogICAgICAgICJ5IjogNjAKICAgICAgfSwKICAgICAgImluaXRpYWwiOiB0cnVlLAogICAgICAiZmluYWwiOiBmYWxzZQogICAgfSwKICAgIHsKICAgICAgImlkIjogInFhLWIiLAogICAgICAibmFtZSI6ICJCIiwKICAgICAgInBvc2l0aW9uIjogewogICAgICAgICJ4IjogMjY1LAogICAgICAgICJ5IjogNjAKICAgICAgfSwKICAgICAgImluaXRpYWwiOiBmYWxzZSwKICAgICAgImZpbmFsIjogdHJ1ZQogICAgfQogIF0sCiAgInRyYW5zaXRpb25zIjogWwogICAgewogICAgICAiaWQiOiAicWEtbGluayIsCiAgICAgICJmcm9tIjogInFhLWEiLAogICAgICAidG8iOiAicWEtYiIsCiAgICAgICJldmVudCI6ICJxYV9zdGVwIgogICAgfQogIF0KfQo=","after":"ewogICJzdGF0ZXMiOiBbCiAgICB7CiAgICAgICJpZCI6ICJxYS1hIiwKICAgICAgIm5hbWUiOiAiQSIsCiAgICAgICJwb3NpdGlvbiI6IHsKICAgICAgICAieCI6IDI1LAogICAgICAgICJ5IjogNjAKICAgICAgfSwKICAgICAgImluaXRpYWwiOiB0cnVlLAogICAgICAiZmluYWwiOiBmYWxzZQogICAgfSwKICAgIHsKICAgICAgImlkIjogInFhLWIiLAogICAgICAibmFtZSI6ICJCIiwKICAgICAgInBvc2l0aW9uIjogewogICAgICAgICJ4IjogMjY1LAogICAgICAgICJ5IjogNjAKICAgICAgfSwKICAgICAgImluaXRpYWwiOiBmYWxzZSwKICAgICAgImZpbmFsIjogdHJ1ZQogICAgfQogIF0sCiAgInRyYW5zaXRpb25zIjogWwogICAgewogICAgICAiaWQiOiAicWEtbGluayIsCiAgICAgICJmcm9tIjogInFhLWIiLAogICAgICAidG8iOiAicWEtYSIsCiAgICAgICJldmVudCI6ICJxYV9zdGVwIgogICAgfQogIF0KfQo="});
+/* RTC_DOM_BINDINGS */
+/* UI only. The packager puts the shared rtcCore and rtcView in this same script. */
+(() => {
+  'use strict';
+  if (typeof rtcCore === 'undefined' ||
+      typeof rtcView === 'undefined' ||
+      typeof rtcSamples === 'undefined' ||
+      typeof rtcSamples.before !== 'string' ||
+      typeof rtcSamples.after !== 'string' ||
+      typeof atob !== 'function' ||
+      typeof rtcCore.parseStateInkExport !== 'function' ||
+      typeof rtcCore.compareStateInkData !== 'function' ||
+      typeof rtcView.stateInkPairPresentation !== 'function' ||
+      !Number.isInteger(rtcCore.maxStateInkBytes) ||
+      rtcCore.maxStateInkBytes <= 0) return;
+
+  const $ = (id) => document.getElementById(id);
+  const el = {
+    sampleMode: $('mode-sample'), ownMode: $('mode-own'), workflow: $('workflow'),
+    before: $('before'), after: $('after'), transition: $('transition'),
+    beforeTitle: $('before-title'), beforeTitleLabel: $('before-title-label'),
+    afterTitleLabel: $('after-title-label'), beforeOwn: $('before-own'), afterOwn: $('after-own'),
+    ownLock: $('own-lock'), unlockWrap: $('unlock-wrap'), ownAfterActions: $('own-after-actions'),
+    scopeHelp: $('scope-help'), sampleBefore: $('sample-before'), sampleBeforeOrder: $('sample-before-order'),
+    sampleBeforeDirection: $('sample-before-direction'), sampleSwap: $('sample-swap'),
+    sampleOptions: $('sample-options'), sampleExpectReverse: $('sample-expect-reverse'),
+    sampleExpectForward: $('sample-expect-forward'), sampleActions: $('sample-actions'),
+    sampleAfterPair: $('sample-after-pair'), sampleAfterSame: $('sample-after-same'),
+    from: $('expect-from'), to: $('expect-to'), fields: $('scope-fields'),
+    lock: $('lock'), unlock: $('unlock'), lockedText: $('locked-scope'), scopePreview: $('scope-preview'),
+    beforeHelp: $('before-help'), afterHelp: $('after-help'),
+    clearAfter: $('clear-after'), reset: $('reset'), status: $('status'),
+    result: $('result'), resultTitle: $('result-title'), resultScope: $('result-scope'),
+    resultOrigin: $('result-origin'), resultObserved: $('result-observed'),
+    sampleResultActions: $('sample-result-actions'), sampleCompareAgain: $('sample-compare-again'),
+    sampleToOwn: $('sample-to-own'),
+    rows: $('result-rows'), resultNext: $('result-next'), resultLimit: $('result-limit'),
+    pass: $('count-pass'), review: $('count-review'), unverified: $('count-unverified')
+  };
+  if (Object.values(el).some((element) => !element)) return;
+
+  const caps = rtcCore.maxStateInkBytes;
+  const beforeDescription = '端末内で読み取ります。書き出したファイルは変更しません。';
+  const beforeError = '前のJSONを読み取れませんでした。StateInkの書き出し直後のJSONを選び直してください。';
+  const afterError = '後のJSONを読み取れませんでした。StateInkの書き出し直後のJSONを選び直してください。';
+  const lockedHelp = 'ファイルを選ぶと、この固定した条件で端末内だけで照合します。';
+  let older = null;        // { data: maps from core, bytes: bounded local contents }
+  let frozen = null;       // Immutable, completed before the second picker is enabled.
+  let generation = 0;      // An older File.arrayBuffer() completion cannot restore a result.
+  let mode = null;
+  let sampleReversed = false;
+  let sampleRecovery = null;
+
+  // Fixed, synthetic-fixture StateInk exports. This intent is made explicit
+  // by the person clicking a direction, independently of the later export.
+  const sampleEdge = 'qa-link';
+  const sampleA = 'qa-a';
+  const sampleB = 'qa-b';
+  const ownScopeHelp = '前のファイルから対象を選び、後のファイルを開く前に期待する向きを決めます。';
+  const sampleScopeHelp = 'この見本の課題は A → B を B → A に直すこと。どちらを期待するか、後と比べる前に固定します。';
+  const waitingForScope = '先に比較の条件を固定してください。';
+
+  function announce(message, tone) {
+    el.status.dataset.tone = tone || '';
+    el.status.textContent = message;
+  }
+
+  function option(id, label) {
+    const element = document.createElement('option');
+    element.value = id;
+    element.textContent = label;
+    return element;
+  }
+
+  function fillSelect(select, placeholder, choices) {
+    select.replaceChildren(option('', placeholder));
+    const fragment = document.createDocumentFragment();
+    for (const [id, label] of choices) fragment.append(option(id, label));
+    select.append(fragment);
+    select.value = '';
+  }
+
+  function stateLabel(id) {
+    return displayName(older.data, id) + '（ID: ' + id + '）';
+  }
+
+  function labeledDirection(from, to) {
+    return stateLabel(from) + ' → ' + stateLabel(to);
+  }
+
+  function showDraftIntent(edge) {
+    const ready = mode === 'own' && Boolean(edge) && !el.lock.disabled;
+    el.scopePreview.hidden = !ready;
+    el.scopePreview.textContent = '';
+    el.scopePreview.dataset.tone = '';
+    if (!ready) return;
+    const {value: from} = el.from;
+    const {value: to} = el.to;
+    const sameDirection = edge.from === from && edge.to === to;
+    el.scopePreview.textContent = '前のJSONで読んだ向き：' + labeledDirection(edge.from, edge.to) +
+      '。固定前の期待：' + labeledDirection(from, to) + '。' +
+      (sameDirection ? ' 前と同じ向きです。前のファイルか指定した期待を確認してください。' : '');
+    if (sameDirection) el.scopePreview.dataset.tone = 'check';
+  }
+
+  function dropResult() {
+    el.result.hidden = true;
+    el.resultTitle.textContent = '';
+    el.resultScope.textContent = '';
+    el.resultOrigin.textContent = '';
+    el.resultObserved.textContent = '';
+    el.resultObserved.hidden = true;
+    el.sampleResultActions.hidden = true;
+    sampleRecovery = null;
+    el.rows.replaceChildren();
+    el.resultNext.textContent = '';
+    el.resultLimit.textContent = '';
+    el.pass.textContent = '';
+    el.review.textContent = '';
+    el.unverified.textContent = '';
+  }
+
+  function dropAfter() {
+    el.after.value = '';
+    el.after.removeAttribute('aria-busy');
+    el.clearAfter.hidden = true;
+    dropResult();
+  }
+
+  function applyControls() {
+    const hasEdges = Boolean(older?.data.edges.size);
+    const selectedEdge = older?.data.edges.get(el.transition.value);
+    const hasTransition = Boolean(selectedEdge);
+    const hasFrom = Boolean(older?.data.states.has(el.from.value));
+    const hasTo = Boolean(older?.data.states.has(el.to.value));
+    el.fields.disabled = !hasEdges || frozen !== null;
+    el.transition.disabled = !hasEdges || frozen !== null;
+    el.from.disabled = !hasTransition || frozen !== null;
+    el.to.disabled = !hasTransition || frozen !== null;
+    el.lock.hidden = frozen !== null;
+    el.lock.disabled = !hasTransition || !hasFrom || !hasTo || el.from.value === el.to.value || frozen !== null;
+    showDraftIntent(selectedEdge);
+    el.unlockWrap.hidden = frozen === null;
+    el.unlock.disabled = frozen === null;
+    el.lockedText.hidden = frozen === null;
+    el.after.disabled = mode !== 'own' || frozen === null;
+    const demo = mode === 'sample';
+    el.sampleOptions.hidden = !demo || frozen !== null;
+    el.sampleExpectReverse.disabled = el.sampleExpectForward.disabled = !demo || !older || frozen !== null;
+    el.sampleAfterPair.disabled = el.sampleAfterSame.disabled = !demo || frozen === null;
+    el.afterHelp.textContent = frozen ? (demo ?
+      '組になる見本と同じ「前」で、判定の差を比べられます。' : lockedHelp) : waitingForScope;
+    if (frozen) {
+      el.lockedText.textContent = demo ? '付属の見本｜固定した期待：' +
+        displayName(older.data, frozen.from) + ' → ' + displayName(older.data, frozen.to) :
+        '固定した遷移：' + frozen.transition +
+        '。固定した期待：' + labeledDirection(frozen.from, frozen.to);
+    } else el.lockedText.textContent = '';
+  }
+
+  function emptyMenus() {
+    fillSelect(el.transition, '前のJSONを選ぶと候補が出ます', []);
+    fillSelect(el.from, '移動元を選ぶ', []);
+    fillSelect(el.to, '移動先を選ぶ', []);
+  }
+
+  function populateOlderMenus() {
+    const data = older.data;
+    const edges = [];
+    for (const [id, edge] of data.edges) {
+      const event = typeof edge.event === 'string' && edge.event.trim() ? edge.event : 'イベントなし';
+      const from = data.states.get(edge.from)?.name || '名前なし';
+      const to = data.states.get(edge.to)?.name || '名前なし';
+      edges.push([id, event + '｜' + from + ' → ' + to + '（遷移ID: ' + id + '）']);
+    }
+    fillSelect(el.transition, edges.length ? '対象の遷移を選ぶ' : '対象の遷移がありません', edges);
+    transitionChanged(false);
+  }
+
+  const orderText = (a, b) => a === b ? 0 : a < b ? -1 : 1;
+
+  function transitionChanged(onInput = true) {
+    const edge = older?.data.edges.get(el.transition.value);
+    // A native select should not move a state's position merely because the
+    // first file contains the opposite arrow or lists its states differently.
+    const endpoints = edge ? [...new Set([edge.from, edge.to])]
+      .sort((a,b) => orderText(displayName(older.data,a),displayName(older.data,b)) || orderText(a,b))
+      .map(id => [id, stateLabel(id)]) : [];
+    fillSelect(el.from, '移動元を選ぶ', endpoints);
+    fillSelect(el.to, '移動先を選ぶ', endpoints);
+    if (onInput && mode === 'own') editChoice(false);
+    if (edge?.from === edge?.to && edge) {
+      announce('同じ状態に戻る矢印は反転比較の対象外です。別の遷移を選んでください。', 'hold');
+    }
+  }
+
+  class LocalInputError extends Error {}
+  class LocalSizeError extends Error {}
+  async function readFile(file, side) {
+    if (!file || file.size <= 0 || file.size > caps) throw new LocalSizeError();
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    let data;
+    try { data = rtcCore.parseStateInkExport(bytes, side, false); }
+    catch(error) { throw new LocalInputError(error.message); }
+    if (!(data?.states instanceof Map) || !(data?.edges instanceof Map)) throw new Error('Invalid input');
+    return { bytes, data };
+  }
+
+  function sizeExplanation(error, message) {
+    if (error instanceof LocalInputError) return error.message;
+    return error instanceof LocalSizeError ? '空ではない、上限 ' +
+      caps.toLocaleString('ja-JP') + ' バイト以内のJSONを選んでください。' : message;
+  }
+
+  function bytesAreIdentical(a, b) {
+    if (a.byteLength !== b.byteLength) return false;
+    for (let i = 0; i < a.byteLength; i += 1) if (a[i] !== b[i]) return false;
+    return true;
+  }
+
+  function displayName(data, id) {
+    const name = data.states.get(id)?.name;
+    return typeof name === 'string' && name.trim() ? name : '名前なし';
+  }
+
+  function sampleDirection(snapshot) {
+    const edge = snapshot.data.edges.get(sampleEdge);
+    if (!edge) throw new Error('Incomplete bundled pair');
+    return displayName(snapshot.data, edge.from) + ' → ' + displayName(snapshot.data, edge.to);
+  }
+
+  function sampleSnapshot(key, side) {
+    const bytes = Uint8Array.from(atob(rtcSamples[key]), character => character.charCodeAt(0));
+    return {bytes, data: rtcCore.parseStateInkExport(bytes, side, false)};
+  }
+
+  function resetComparison() {
+    ++generation;
+    older = null;
+    frozen = null;
+    el.before.value = '';
+    el.before.removeAttribute('aria-busy');
+    el.beforeHelp.textContent = beforeDescription;
+    el.reset.hidden = true;
+    dropAfter();
+    emptyMenus();
+  }
+
+  function loadSampleBefore() {
+    resetComparison();
+    el.sampleBeforeOrder.textContent = sampleReversed ? '付属の見本｜前後を逆にした対照' : '付属の見本｜もとの順序';
+    el.sampleSwap.textContent = sampleReversed ? '前後を元に戻す' : '前後を入れ替える';
+    el.sampleBeforeDirection.textContent = '';
+    try {
+      const parsed = sampleSnapshot(sampleReversed ? 'after' : 'before', 'before');
+      el.sampleBeforeDirection.textContent = '「前」のJSONにある向き：' + sampleDirection(parsed);
+      older = parsed;
+      announce('付属の見本の「前」を読みました。期待する向きを選んでください。');
+    } catch {
+      announce('付属の見本を読み取れませんでした。配布されたHTMLを開き直してください。', 'hold');
+    }
+    applyControls();
+  }
+
+  function startMode(nextMode) {
+    if (mode === nextMode) return;
+    mode = nextMode;
+    sampleReversed = false;
+    const demo = mode === 'sample';
+    el.sampleMode.setAttribute('aria-pressed', String(demo));
+    el.ownMode.setAttribute('aria-pressed', String(!demo));
+    el.workflow.hidden = false;
+    el.beforeTitleLabel.textContent = demo ? '付属の見本の「前」を見る' : '前のファイルを選ぶ';
+    el.afterTitleLabel.textContent = demo ? '後にする見本を選んで照合' : '後のファイルを選ぶ';
+    el.beforeOwn.hidden = el.fields.hidden = el.ownLock.hidden =
+      el.afterOwn.hidden = el.ownAfterActions.hidden = demo;
+    el.sampleBefore.hidden = el.sampleActions.hidden = !demo;
+    el.scopeHelp.textContent = demo ? sampleScopeHelp : ownScopeHelp;
+    if (demo) {
+      loadSampleBefore();
+      el.beforeTitle.focus();
+    } else {
+      resetComparison();
+      el.sampleBeforeOrder.textContent = '';
+      el.sampleBeforeDirection.textContent = '';
+      applyControls();
+      announce('自分のファイルを比べます。まず前のJSONを選んでください。');
+      el.before.focus();
+    }
+  }
+
+  function swapSample() {
+    if (mode !== 'sample') return;
+    sampleReversed = !sampleReversed;
+    loadSampleBefore();
+    el.beforeTitle.focus();
+  }
+
+  function beforeChanged() {
+    if (mode !== 'own') return;
+    const token = ++generation;
+    const file = el.before.files?.[0];
+    older = null;
+    frozen = null;
+    dropAfter();
+    emptyMenus();
+    el.before.removeAttribute('aria-busy');
+    el.beforeHelp.textContent = beforeDescription;
+    el.reset.hidden = !file;
+    applyControls();
+    if (!file) {
+      announce('まず前のJSONを選んでください。');
+      return;
+    }
+    el.before.setAttribute('aria-busy', 'true');
+    el.beforeHelp.textContent = '前のJSONを読み取っています。';
+    announce('前のJSONを読み取っています。');
+    readFile(file, 'before').then((parsed) => {
+      if (token !== generation) return;
+      older = parsed;
+      populateOlderMenus();
+      applyControls();
+      el.before.removeAttribute('aria-busy');
+      el.beforeHelp.textContent = parsed.data.edges.size ?
+        '前のJSONを読み取りました。下で対象の遷移と期待する向きを選んでください。' :
+        '照合できる遷移がありません。別の前のJSONを選んでください。';
+      announce(el.beforeHelp.textContent, parsed.data.edges.size ? '' : 'hold');
+    }).catch((error) => {
+      if (token !== generation) return;
+      el.before.removeAttribute('aria-busy');
+      el.beforeHelp.textContent = sizeExplanation(error, beforeError);
+      announce(el.beforeHelp.textContent, 'hold');
+    });
+  }
+
+  function editChoice(clearDirection) {
+    ++generation;
+    frozen = null;
+    dropAfter();
+    if (clearDirection) {
+      el.from.value = '';
+      el.to.value = '';
+    }
+    applyControls();
+    if (el.from.value && el.to.value && el.from.value === el.to.value) {
+      announce('移動元と移動先は別の状態を選んでください。', 'hold');
+    } else if (!el.lock.disabled) {
+      announce('期待する向きを確認し、条件を固定してください。');
+    } else {
+      announce('対象の遷移と、期待する移動元・移動先を選んでください。');
+    }
+  }
+
+  function lock() {
+    if (mode !== 'own' || el.lock.disabled || !older) return;
+    ++generation;
+    dropAfter();
+    frozen = Object.freeze({
+      transition: el.transition.value, from: el.from.value, to: el.to.value
+    });
+    applyControls();
+    announce('比較条件を固定しました。後のJSONを選んでください。');
+    el.after.focus();
+  }
+
+  function lockSample(expectReverse) {
+    if (mode !== 'sample' || !older || frozen) return;
+    ++generation;
+    dropAfter();
+    frozen = Object.freeze({
+      transition: sampleEdge, from: expectReverse ? sampleB : sampleA, to: expectReverse ? sampleA : sampleB
+    });
+    applyControls();
+    announce('見本の期待を固定しました。照合する見本を選んでください。');
+    el.sampleAfterPair.focus();
+  }
+
+  function unlock() {
+    if (!frozen) return;
+    if (mode === 'sample') {
+      ++generation;
+      frozen = null;
+      dropAfter();
+      applyControls();
+      announce('固定を外しました。見本の期待を選び直してください。');
+      el.sampleExpectReverse.focus();
+    } else {
+      editChoice(false);
+      el.transition.focus();
+    }
+  }
+
+  function sampleNext(result, defaultMessage) {
+    if (result.next === 'same_files') {
+      return '同じ見本では向きが変わりません。「別の見本で照合する」から「組になる見本で照合」を選べます。JSONの用意は不要です。';
+    }
+    if (result.next === 'check_file_order') {
+      return sampleReversed ?
+        '順序が逆です。「前後を元に戻す」で同じ B → A を固定すると、組を正しい順で比較できます。' :
+        'この見本の課題は B → A です。「条件を変更」して B → A を固定し、組を比べ直してください。';
+    }
+    return defaultMessage;
+  }
+
+  function render(result, observations) {
+    const view = rtcView.stateInkPairPresentation(result, false);
+    if (!view || !Array.isArray(view.rows) || !['heading', 'scope', 'limit'].every((key) => typeof view[key] === 'string') ||
+        typeof view.next?.label !== 'string' || typeof view.next?.message !== 'string' ||
+        !['pass', 'review', 'unverified'].every((key) =>
+          Number.isInteger(view.counts?.[key]) && view.counts[key] >= 0)) throw new Error('Invalid result');
+
+    const origin = mode === 'sample' ? '付属の見本' : '自分のファイル';
+    el.resultOrigin.textContent = origin;
+    el.resultTitle.textContent = view.heading;
+    el.resultScope.textContent = view.scope;
+    el.resultObserved.hidden = typeof observations !== 'string';
+    el.resultObserved.textContent = observations || '';
+    const demo = mode === 'sample';
+    el.sampleResultActions.hidden = !demo;
+    if (demo) {
+      sampleRecovery = result.next === 'check_file_order' ? (sampleReversed ? 'order' : 'intent') : 'pair';
+      el.sampleCompareAgain.textContent = sampleRecovery === 'order' ? '前後を元に戻す' :
+        sampleRecovery === 'intent' ? '期待する向きを選び直す' : '別の見本で照合する';
+    }
+    el.resultNext.textContent = view.next.label + (mode === 'sample' ?
+      sampleNext(result,view.next.message) : view.next.message);
+    el.resultLimit.textContent = view.limit;
+    el.pass.textContent = String(view.counts.pass);
+    el.review.textContent = String(view.counts.review);
+    el.unverified.textContent = String(view.counts.unverified);
+    const fragment = document.createDocumentFragment();
+    for (const row of view.rows) {
+      const item = document.createElement('li');
+      const top = document.createElement('div');
+      top.className = 'row-title';
+      const name = document.createElement('strong');
+      name.className = 'row-name';
+      name.textContent = row.name;
+      const badge = document.createElement('span');
+      badge.className = 'row-status';
+      badge.dataset.kind = ['PASS', 'REVIEW', 'UNVERIFIED'].includes(row.status) ? row.status : '';
+      badge.textContent = row.statusLabel;
+      const why = document.createElement('p');
+      why.textContent = row.reason;
+      top.append(name, badge);
+      item.append(top, why);
+      fragment.append(item);
+    }
+    el.rows.replaceChildren(fragment);
+    el.result.hidden = false;
+    el.resultTitle.focus({preventScroll:true});
+    el.result.scrollIntoView({block:'start'});
+    const success = view.counts.pass === 3 && view.counts.review === 0 && view.counts.unverified === 0;
+    announce(origin + '。' + view.heading + ' 合格 ' + view.counts.pass + '、要確認 ' +
+      view.counts.review + '、未確認 ' + view.counts.unverified + '。', success ? 'pass' : 'hold');
+  }
+
+  function compareSnapshots(before, after, intent, observations) {
+    const result = rtcCore.compareStateInkData(before.data, after.data, {
+      ...intent, sameBytes: bytesAreIdentical(before.bytes, after.bytes), en: false
+    });
+    render(result, observations);
+  }
+
+  function compareSample(repeatBefore) {
+    if (mode !== 'sample' || !older || !frozen) return;
+    ++generation;
+    dropResult();
+    try {
+      const expected = displayName(older.data, frozen.from) + ' → ' + displayName(older.data, frozen.to);
+      const beforeKey = sampleReversed ? 'after' : 'before';
+      const pairedKey = sampleReversed ? 'before' : 'after';
+      const newer = sampleSnapshot(repeatBefore ? beforeKey : pairedKey, 'after');
+      const observation = '固定した期待：' + expected + '。保存データの向き：前 ' +
+        sampleDirection(older) + ' ／ 後 ' + sampleDirection(newer) + '。';
+      compareSnapshots(older, newer, frozen, observation);
+    } catch {
+      dropResult();
+      announce('付属の見本の照合を完了できませんでした。配布されたHTMLを開き直してください。', 'hold');
+    }
+  }
+
+  function afterChanged() {
+    if (mode !== 'own') return;
+    if (!older || !frozen) {
+      ++generation;
+      dropAfter();
+      announce('先に比較の条件を固定してください。');
+      return;
+    }
+    const token = ++generation;
+    const beforeSnapshot = older;
+    const frozenSnapshot = frozen;
+    const file = el.after.files?.[0];
+    dropResult(); // The previous report need not remain accessible while reading.
+    el.after.removeAttribute('aria-busy');
+    el.clearAfter.hidden = !file;
+    el.afterHelp.textContent = lockedHelp;
+    if (!file) {
+      announce('後のJSONは選ばれていません。照合は行っていません。');
+      return;
+    }
+    el.after.setAttribute('aria-busy', 'true');
+    el.afterHelp.textContent = '後のJSONを読み取っています。';
+    announce('後のJSONを読み取っています。');
+    readFile(file, 'after').then((parsed) => {
+      if (token !== generation || beforeSnapshot !== older || frozenSnapshot !== frozen) return;
+      el.after.removeAttribute('aria-busy');
+      try {
+        compareSnapshots(beforeSnapshot, parsed, frozenSnapshot);
+        el.afterHelp.textContent = 'この入力で照合しました。別の後のJSONを選ぶと、現在の判定は消えます。';
+      } catch {
+        dropResult();
+        el.afterHelp.textContent = '照合を完了できませんでした。入力と固定した条件を確認してください。';
+        announce(el.afterHelp.textContent, 'hold');
+      }
+    }).catch((error) => {
+      if (token !== generation || frozenSnapshot !== frozen) return;
+      el.after.removeAttribute('aria-busy');
+      dropResult();
+      el.afterHelp.textContent = sizeExplanation(error, afterError);
+      announce(el.afterHelp.textContent, 'hold');
+    });
+  }
+
+  function clearAfterInput() {
+    if (mode !== 'own') return;
+    ++generation;
+    dropAfter();
+    applyControls();
+    announce('後のJSONを外しました。判定は消えました。');
+    el.after.focus();
+  }
+
+  function reset() {
+    if (mode !== 'own') return;
+    el.before.value = '';
+    beforeChanged();
+    el.before.focus();
+  }
+
+  const listen = (element, type, callback) => element.addEventListener(type, callback);
+  listen(el.sampleMode, 'click', () => startMode('sample'));
+  listen(el.ownMode, 'click', () => startMode('own'));
+  listen(el.sampleSwap, 'click', swapSample);
+  listen(el.sampleExpectReverse, 'click', () => lockSample(true));
+  listen(el.sampleExpectForward, 'click', () => lockSample(false));
+  listen(el.sampleAfterPair, 'click', () => compareSample(false));
+  listen(el.sampleAfterSame, 'click', () => compareSample(true));
+  listen(el.sampleCompareAgain, 'click', () => {
+    if (mode !== 'sample' || !frozen || !sampleRecovery) return;
+    if (sampleRecovery === 'order') swapSample();
+    else if (sampleRecovery === 'intent') unlock();
+    else {
+      el.sampleAfterPair.focus({preventScroll:true});
+      el.sampleActions.scrollIntoView({block:'start'});
+    }
+  });
+  listen(el.sampleToOwn, 'click', () => startMode('own'));
+  listen(el.before, 'change', beforeChanged);
+  listen(el.transition, 'change', () => transitionChanged());
+  listen(el.from, 'change', () => { if (mode === 'own') editChoice(false); });
+  listen(el.to, 'change', () => { if (mode === 'own') editChoice(false); });
+  listen(el.lock, 'click', lock);
+  listen(el.unlock, 'click', unlock);
+  listen(el.after, 'change', afterChanged);
+  listen(el.clearAfter, 'click', clearAfterInput);
+  listen(el.reset, 'click', reset);
+  emptyMenus();
+  applyControls();
+  $('fallback').hidden = true;
+  $('app').hidden = false;
+})();
+
+})();
+</script>
+</body>
+</html>

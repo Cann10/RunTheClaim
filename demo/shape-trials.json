@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "trials": [
+    {
+      "build": {
+        "id": "shape-demo-2",
+        "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "environment": {
+        "kind": "physical",
+        "platform": "iOS",
+        "osVersion": "demo-OS",
+        "device": "fictional phone",
+        "runtime": "native"
+      },
+      "consent": false,
+      "observedAt": "2026-01-02T12:00:00Z",
+      "reference": "synthetic-example-not-a-recording",
+      "task": "combine-pair",
+      "id": "toy-1",
+      "source": "synthetic",
+      "age": "18-24",
+      "experience": "first-time",
+      "steps": [
+        {
+          "id": "find-box",
+          "outcome": "unaided"
+        },
+        {
+          "id": "select-two",
+          "outcome": "help",
+          "note": "Illustration only: thought one shape was enough."
+        },
+        {
+          "id": "confirm",
+          "outcome": "unaided"
+        }
+      ],
+      "usefulness": "unclear"
+    },
+    {
+      "build": {
+        "id": "shape-demo-2",
+        "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "environment": {
+        "kind": "physical",
+        "platform": "iOS",
+        "osVersion": "demo-OS",
+        "device": "fictional phone",
+        "runtime": "native"
+      },
+      "consent": false,
+      "observedAt": "2026-01-02T12:00:00Z",
+      "reference": "synthetic-example-not-a-recording",
+      "task": "combine-pair",
+      "id": "toy-2",
+      "source": "ai",
+      "age": "unknown",
+      "steps": []
+    }
+  ],
+  "hypotheses": [
+    {
+      "id": "selection-count",
+      "text": "Try a visible 1 of 2 / 2 of 2 selection count. Verify with fresh users before concluding it helps.",
+      "basis": [
+        "toy-1/select-two"
+      ]
+    }
+  ]
+}

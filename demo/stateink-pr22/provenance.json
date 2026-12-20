@@ -1,0 +1,100 @@
+{
+  "case": "Cann10/StateInk PR #22",
+  "kind": "manual_data_replay_not_product_execution",
+  "transcribed_at_utc": "2026-12-19T02:08:07.566Z",
+  "plan_timing": "Fixed before this local replay, retroactively defined after the historical PR",
+  "base_reference_sha": "482f6589e0f81968b8cdbc5da9d39d18f7a37a2a",
+  "pr_head_sha": "fec4052ec9a2866e4a94a6696185f0670d7e7011",
+  "main_integration_sha": "c259428ce82db17e373d3e0067105dd9f1a04c91",
+  "public_sources": {
+    "pr": "https://github.com/Cann10/StateInk/pull/22",
+    "diff": "https://github.com/Cann10/StateInk/pull/22/files",
+    "pr_commits": "https://github.com/Cann10/StateInk/pull/22/commits",
+    "base": "https://github.com/Cann10/StateInk/commit/482f6589e0f81968b8cdbc5da9d39d18f7a37a2a",
+    "head": "https://github.com/Cann10/StateInk/commit/fec4052ec9a2866e4a94a6696185f0670d7e7011",
+    "merged": "https://github.com/Cann10/StateInk/commit/c259428ce82db17e373d3e0067105dd9f1a04c91",
+    "workflow": "https://github.com/Cann10/StateInk/actions/runs/33250716700",
+    "expired_job": "https://github.com/Cann10/StateInk/actions/runs/33250716700/job/99095809803?pr=22"
+  },
+  "published_summary": {
+    "scope": "Publicly reported single gold diagram; not independently observed here",
+    "pr_change": "Fixed hand-drawn cycle fixture and transition-label OCR region; arrow direction algorithm out of scope",
+    "before": {
+      "stated_revision": "origin/main; exact runtime/checkout SHA not available",
+      "matching_arrow_directions": 1,
+      "total_arrows": 3,
+      "event_labels_include_placeholders": true
+    },
+    "after": {
+      "stated_revision": "PR #22 after; associated public PR-head workflow status, exact checkout not independently established",
+      "matching_arrow_directions": 1,
+      "total_arrows": 3,
+      "arrow_result": "XFAIL as reported; expected failure, not an unrun test",
+      "recorded_structural_ocr_criteria_match": 5
+    },
+    "workflow": {
+      "trigger": "pull_request",
+      "run_id": 33250716700,
+      "conclusion": "Success",
+      "head_sha": "fec4052ec9a2866e4a94a6696185f0670d7e7011",
+      "raw_backend_logs": "expired",
+      "backend_author_report": {
+        "passed": 46,
+        "expected_failure": 1
+      }
+    }
+  },
+  "rows": [
+    {
+      "id": "size",
+      "review_criterion_ja": "3つの状態と3つの遷移がある",
+      "expected": "states:3;transitions:3",
+      "published_actual": "states:3;transitions:3",
+      "provenance": "pr_before_after_table"
+    },
+    {
+      "id": "state-names",
+      "review_criterion_ja": "状態名が期待した3つに一致する",
+      "expected": "DISPENSE|PAID|WAITING",
+      "published_actual": "DISPENSE|PAID|WAITING",
+      "provenance": "pr_before_after_table_and_pinned_test_expectations"
+    },
+    {
+      "id": "event-labels",
+      "review_criterion_ja": "イベント名が期待した3つに一致する",
+      "expected": "COIN|FINISH|SELECT",
+      "published_actual": "COIN|FINISH|SELECT",
+      "provenance": "pr_before_after_table_and_pinned_test_expectations"
+    },
+    {
+      "id": "no-fourth-state",
+      "review_criterion_ja": "PAID内の文字を4つ目の状態にしない",
+      "expected": 0,
+      "published_actual": 0,
+      "provenance": "pr_before_after_table"
+    },
+    {
+      "id": "undirected-cycle",
+      "review_criterion_ja": "向きを外した3つの接続が期待した組み合わせに一致する",
+      "expected": 3,
+      "published_actual": 3,
+      "provenance": "pr_before_after_table_and_pinned_test_expectations"
+    },
+    {
+      "id": "arrow-direction",
+      "review_criterion_ja": "自動認識した3本の向きがすべて期待どおり",
+      "expected": 3,
+      "published_actual": 1,
+      "provenance": "pr_before_after_table_and_reported_xfail"
+    },
+    {
+      "id": "manual-fix-export",
+      "review_criterion_ja": "Reviewで向きを直した後の出力で3本すべてが期待した向きになる",
+      "expected": 3,
+      "published_actual": null,
+      "provenance": "new_acceptance_criterion_not_run_here_no_published_result_verified"
+    }
+  ],
+  "format_note": "The required source value is only a .15 data-format tag. No CI or separate checker emitted this JSON. observedAt is the transcription date. Exactly one tracked comparison in a PASS row is the mapping used for display, not an original pytest assertion count.",
+  "restricted_scope": "Do not execute StateInk, Tesseract, the fixture, or use a provider. No test timing, merge approval, source authentication or cross-repository superiority claimed."
+}

@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "release": "Notebook · offline Chromium replay",
+  "scope": "Packaged web fixture, captured Chromium run and two adult first-use cohorts. No real participants or physical devices.",
+  "notBefore": "2026-12-16T09:16:44.612Z",
+  "targets": [
+    {
+      "id": "notebook-demo-2",
+      "commit": "030c8b285ebe1d6f19b81288f91129a417a5c697",
+      "sha256": "823529fc28faf5dd9d5519a7a709c568e1850eceb0111e0c4fcb792fa949f8cb"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": "notebook-demo-2",
+      "file": "fixture.html"
+    }
+  ],
+  "technical": {
+    "owner": "QA",
+    "plan": "review-technical.json",
+    "playwright": [
+      "captured-browser.json"
+    ],
+    "manual": []
+  },
+  "studies": [
+    {
+      "id": "desktop",
+      "owner": "Moderator",
+      "plan": "review-study.json",
+      "trials": "review-unverified.json"
+    }
+  ],
+  "features": [
+    {
+      "id": "preview-18-24",
+      "required": true,
+      "study": "desktop",
+      "task": "preview",
+      "age": "18-24",
+      "experience": "first-time",
+      "priority": 2,
+      "owner": "Moderator",
+      "minObserved": 4,
+      "minUnaidedRate": 0.75,
+      "minUnderstoodRate": 0.75,
+      "maxAbandonedRate": 0.25,
+      "repair": {
+        "mode": "not-in-scope",
+        "assumption": "no-change-claim"
+      }
+    },
+    {
+      "id": "preview-60-plus",
+      "required": true,
+      "study": "desktop",
+      "task": "preview",
+      "age": "60+",
+      "experience": "first-time",
+      "priority": 2,
+      "owner": "Moderator",
+      "minObserved": 4,
+      "minUnaidedRate": 0.75,
+      "minUnderstoodRate": 0.75,
+      "maxAbandonedRate": 0.25,
+      "repair": {
+        "mode": "not-in-scope",
+        "assumption": "no-change-claim"
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "no-change-claim",
+      "owner": "Release lead",
+      "state": "confirmed",
+      "text": "Single-build review. No evidence of an improvement is claimed."
+    }
+  ],
+  "opinions": [
+    {
+      "author": "Unverified design idea",
+      "text": "Try a clearer label and observe whether first-time participants recognize the preview."
+    }
+  ]
+}

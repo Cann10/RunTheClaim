@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "mode": "planning",
+  "release": "Notebook · planning example",
+  "scope": "Plan checks before the candidate is built. No browser runs or trial records are read.",
+  "checks": [
+    {
+      "id": "open-first-note",
+      "kind": "feature",
+      "required": true,
+      "priority": 2,
+      "owner": "Moderator",
+      "what": "Find the most recent notebook entry on the first visit, then show which entry opened.",
+      "target": "Declared desktop browser and locale",
+      "age": "60+",
+      "experience": "first-time",
+      "minObserved": 4
+    },
+    {
+      "id": "keep-draft",
+      "kind": "technical",
+      "required": true,
+      "priority": 1,
+      "owner": "QA",
+      "what": "After restarting the browser, recover the saved draft and confirm that its contents are unchanged.",
+      "target": "Declared desktop browser and storage mode"
+    },
+    {
+      "id": "focus-preview",
+      "kind": "technical",
+      "required": true,
+      "priority": 1,
+      "owner": "QA",
+      "what": "Reach Preview using only Tab and activate it with Enter.",
+      "target": "Declared desktop browser with a hardware keyboard"
+    },
+    {
+      "id": "find-preview-again",
+      "kind": "repair",
+      "required": true,
+      "priority": 2,
+      "owner": "Moderator",
+      "what": "Compare first-preview task outcomes on the previous and candidate builds using the same goal.",
+      "target": "Same declared desktop browser on both builds",
+      "age": "18-24",
+      "experience": "first-time",
+      "minPairs": 4
+    }
+  ]
+}

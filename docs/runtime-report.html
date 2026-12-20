@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>RunTheClaim｜実行結果レポート</title><style>
+:root{color-scheme:light;--ink:#142338;--dim:#43546b;--stroke:#d9e1ea;--blue:#174986;--panel:#fff;
+--mint:#07583f;--mint-bg:#e7f7ef;--warn:#7b3e06;--warn-bg:#fff2dc;--gray:#eaf0f6}
+*{box-sizing:border-box} body{margin:0;background:#f0f4f8;color:var(--ink);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",Meiryo,system-ui,sans-serif}
+main{max-width:62rem;margin:auto;padding:clamp(.8rem,4vw,2.1rem)}
+.hero{background:#152d49;color:#f7fbff;border-radius:1.25rem;padding:clamp(1rem,4vw,2.05rem);overflow:hidden}
+.brand,.context,.run-label{font-size:.84rem;font-weight:690;letter-spacing:.045em;margin:0}
+.brand{display:flex;gap:.55rem;align-items:center;font-size:.98rem;letter-spacing:.02em}
+.brand-icon{display:inline-grid;place-items:center;width:1.65rem;height:1.65rem;border:1px solid #688cab;
+border-radius:.49rem;color:#d5eeff;font:700 1rem system-ui;margin-right:.14rem}
+.source{margin:.8rem 0 .2rem;color:#c3ddf4;line-height:1.45}
+h1{font-size:clamp(1.55rem,4.9vw,2.48rem);line-height:1.25;letter-spacing:-.025em;margin:.28rem 0 .56rem}
+.hero-copy{margin:0;max-width:40rem;color:#dfeaf5;font-size:clamp(.86rem,2.2vw,1rem)}
+.totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(.32rem,1.7vw,.7rem);margin:1.1rem 0 0;padding:0;list-style:none}
+.totals li{min-width:0;background:#223d59;border-radius:.72rem;padding:.48rem clamp(.4rem,2vw,.85rem);color:#f7fbff}
+.totals span{display:block;color:#d0deeb;font-size:.79rem;font-weight:650}.totals strong{display:block;font:740 1.6rem/1.01 system-ui;letter-spacing:-.03em}
+.totals em{font-size:.76rem;font-style:normal;color:#d0deeb;margin-left:.25rem}
+.panel{padding:clamp(.85rem,3.6vw,1.4rem);background:var(--panel);border:1px solid var(--stroke);border-radius:1.15rem;margin-top:.85rem}
+h2{font-size:clamp(1.07rem,2.8vw,1.38rem);line-height:1.4;margin:0 0 .62rem;letter-spacing:-.02em}
+h3{font-size:clamp(.93rem,3vw,1.08rem);line-height:1.38;margin:.44rem 0 .15rem}
+.story{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.63rem}
+.story article{min-width:0;padding:clamp(.52rem,2.35vw,.9rem);border:1px solid var(--stroke);border-radius:.75rem}
+.story p{font-size:clamp(.79rem,2.7vw,.93rem);line-height:1.5;margin:.25rem 0 0;overflow-wrap:anywhere}
+small,.copy,.guide,footer{color:var(--dim)}
+.pill{display:inline-block;font-size:.76rem;font-weight:700;padding:.06rem .43rem;border-radius:12px;background:var(--gray);color:var(--ink)}
+.pill.red{background:var(--warn-bg);color:var(--warn)}.pill.green{background:var(--mint-bg);color:var(--mint)}
+.proof{margin:.68rem 0 0;font-size:.88rem;font-weight:680;color:var(--blue)}
+table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:.84rem}
+td,th{border-bottom:1px solid var(--stroke);padding:.37rem .2rem;text-align:center;overflow-wrap:anywhere}
+th:first-child,td:first-child{text-align:left} tbody tr:last-child td,tbody tr:last-child th{border:0}
+.copy,.guide{font-size:.86rem;margin:.45rem 0 0}.copy{margin:0}.guide{overflow-wrap:anywhere}
+code{font:690 .94em ui-monospace,Menlo,Consolas,monospace} footer{padding:.82rem .28rem 0;font-size:.79rem;line-height:1.5}
+details{margin-top:.66rem;font-size:.83rem;color:var(--dim)} summary{cursor:pointer;font-weight:675;color:var(--blue)}
+summary:focus-visible{outline:2px solid #1465ab;outline-offset:3px}
+@media(max-width:24rem){.run-label{font-size:.76rem}.hero .source{margin-top:.6rem}.totals{margin-top:.73rem}}
+@media print{main{max-width:none;padding:0}.hero{background:white;color:black;border:1px solid var(--stroke)}
+.hero p,.hero span,.hero em{color:#27394e}.totals li{background:white;color:black;border:1px solid var(--stroke)}.panel{break-inside:avoid}}
+</style></head>
+<body><main>
+<header class="hero"><p class="brand"><span class="brand-icon" aria-hidden="true">R</span>RunTheClaim</p>
+<p class="run-label source">付属CSVデモ｜修正役は台本</p><h1>試した2条件は合格</h1><p class="hero-copy">この記録を作る際に付属アプリを実際に動かしました。HTMLを開くだけでは再実行しません。</p><ul class="totals" aria-label="判定の内訳"><li><span>合格</span><strong>2<em>件</em></strong></li><li><span>要確認</span><strong>0<em>件</em></strong></li><li><span>未確認</span><strong>0<em>件</em></strong></li></ul></header>
+<section class="panel" aria-labelledby="observations">
+      <h2 id="observations">同じテストで、どこが変わった？</h2>
+      <div class="story">
+        <article><span class="pill red">修正前・要確認</span>
+          <h3>空欄を入れると停止</h3>
+          <p><code>TypeError</code><br>アプリ終了コード1</p></article>
+        <article><span class="pill green">修正後・合格</span>
+          <h3>期待2件、実測2件</h3>
+          <p>空欄があっても集計。空欄なしも期待3件・実測3件。</p></article>
+      </div>
+      <p class="proof">独立チェックと合格条件は同じ。実装が変わった版で再試験しました。</p>
+      <details><summary>修正と検証の回数</summary><p>修正1回・検証2回。用意済みの修正版を使い、別の入力に対する動作は調べていません。</p></details>
+    </section>
+<section class="panel" aria-labelledby="scope"><h2 id="scope">この結果の範囲</h2>
+<p class="copy">指定の確認範囲で合格しました。採用の判断は人が行います。 合格は、この記録で試した条件だけです。</p>
+<p class="guide">再現：<code>node review.mjs --demo-runtime --report run-report.html</code>。出力には新しいファイル名を使ってください。</p>
+</section><footer>このHTMLを開いても通信や再実行は行いません。元の監査ログ、設定やパスは含めていません。</footer>
+</main></body></html>

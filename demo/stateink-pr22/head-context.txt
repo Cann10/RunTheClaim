@@ -1,0 +1,7 @@
+NON-EXECUTABLE DATA. Manual PR #22 excerpt. The .15 artifact hash identifies this small text file only.
+No StateInk source, binary, image, checkout or independent runtime was used.
+Reference ancestry base (not a verified original execution SHA): 482f6589e0f81968b8cdbc5da9d39d18f7a37a2a
+Reference PR head: fec4052ec9a2866e4a94a6696185f0670d7e7011
+Resulting main commit: c259428ce82db17e373d3e0067105dd9f1a04c91
+Public per-case data is from the PR description and expected tests, not recovered Actions logs.
+PR URL: https://github.com/Cann10/StateInk/pull/22

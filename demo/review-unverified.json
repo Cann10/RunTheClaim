@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "trials": [
+    {
+      "id": "fiction-0",
+      "source": "synthetic",
+      "adult": false,
+      "consent": false,
+      "reference": "demo-0",
+      "task": "preview",
+      "age": "18-24",
+      "experience": "first-time",
+      "build": {
+        "id": "notebook-demo-2",
+        "commit": "030c8b285ebe1d6f19b81288f91129a417a5c697",
+        "sha256": "823529fc28faf5dd9d5519a7a709c568e1850eceb0111e0c4fcb792fa949f8cb"
+      },
+      "environment": {
+        "kind": "browser",
+        "platform": "linux",
+        "osVersion": "6.18.64",
+        "device": "local host x64",
+        "runtime": "Chromium 158.0.8127.0 headless"
+      },
+      "protocolHash": "bb974ece745662cfc672871161e8cc5b6324f5731296060a9d95480806fb8c6e",
+      "observedAt": "2026-12-16T09:16:44.612Z",
+      "steps": [
+        {
+          "id": "find-preview",
+          "outcome": "unaided"
+        },
+        {
+          "id": "activate",
+          "outcome": "unaided"
+        }
+      ],
+      "comprehension": "understood"
+    },
+    {
+      "id": "fiction-1",
+      "source": "ai",
+      "adult": false,
+      "consent": false,
+      "reference": "demo-1",
+      "task": "preview",
+      "age": "60+",
+      "experience": "first-time",
+      "build": {
+        "id": "notebook-demo-2",
+        "commit": "030c8b285ebe1d6f19b81288f91129a417a5c697",
+        "sha256": "823529fc28faf5dd9d5519a7a709c568e1850eceb0111e0c4fcb792fa949f8cb"
+      },
+      "environment": {
+        "kind": "browser",
+        "platform": "linux",
+        "osVersion": "6.18.64",
+        "device": "local host x64",
+        "runtime": "Chromium 158.0.8127.0 headless"
+      },
+      "protocolHash": "bb974ece745662cfc672871161e8cc5b6324f5731296060a9d95480806fb8c6e",
+      "observedAt": "2026-12-16T09:16:44.612Z",
+      "steps": [
+        {
+          "id": "find-preview",
+          "outcome": "unaided"
+        },
+        {
+          "id": "activate",
+          "outcome": "unaided"
+        }
+      ],
+      "comprehension": "understood"
+    }
+  ]
+}

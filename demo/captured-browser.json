@@ -1,0 +1,119 @@
+{
+  "config": {
+    "metadata": {
+      "releaseEvidence": {
+        "build": {
+          "id": "notebook-demo-2",
+          "commit": "030c8b285ebe1d6f19b81288f91129a417a5c697",
+          "sha256": "823529fc28faf5dd9d5519a7a709c568e1850eceb0111e0c4fcb792fa949f8cb"
+        },
+        "environment": {
+          "kind": "browser",
+          "platform": "linux",
+          "osVersion": "6.18.64",
+          "device": "local host x64",
+          "runtime": "Chromium 158.0.8127.0 headless"
+        },
+        "project": "chromium",
+        "source": "playwright",
+        "protocols": {
+          "save-migration": "bdaa4d9320c3d9bc8b2e2f4c59b8d279e8b57058d3ebf907f1f4e9c5affc3139",
+          "first-link": "b996452887c7f9106d578092b7a312c7456f0b638d8d8ac98eb194ffdc070767",
+          "keyboard-preview": "a05977b4baaafc11666465948fad521264077f87aa64659eb39aab4b87f7cbab"
+        }
+      }
+    },
+    "projects": [
+      {
+        "id": "chromium",
+        "name": "chromium"
+      }
+    ],
+    "version": "1.62.1"
+  },
+  "stats": {
+    "startTime": "2026-12-16T09:16:44.612Z",
+    "duration": 2558.9849999999997,
+    "expected": 2,
+    "skipped": 0,
+    "unexpected": 1,
+    "flaky": 0
+  },
+  "errors": [],
+  "suites": [
+    {
+      "specs": [
+        {
+          "title": "[gate:save-migration] preserves legacy notes",
+          "file": "notebook.spec.mjs",
+          "line": 6,
+          "tests": [
+            {
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "expectedStatus": "passed",
+              "status": "expected",
+              "results": [
+                {
+                  "retry": 0,
+                  "startTime": "2026-12-16T09:16:45.280Z",
+                  "duration": 200,
+                  "status": "passed",
+                  "errors": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "[gate:first-link] opens a chosen book on first load",
+          "file": "notebook.spec.mjs",
+          "line": 13,
+          "tests": [
+            {
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "expectedStatus": "passed",
+              "status": "expected",
+              "results": [
+                {
+                  "retry": 0,
+                  "startTime": "2026-12-16T09:16:45.634Z",
+                  "duration": 142,
+                  "status": "passed",
+                  "errors": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "[gate:keyboard-preview] supports keyboard activation",
+          "file": "notebook.spec.mjs",
+          "line": 17,
+          "tests": [
+            {
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "expectedStatus": "passed",
+              "status": "unexpected",
+              "results": [
+                {
+                  "retry": 0,
+                  "startTime": "2026-12-16T09:16:45.800Z",
+                  "duration": 1327,
+                  "status": "failed",
+                  "errors": [
+                    {
+                      "message": "See the intentional keyboard failure in notebook.spec.mjs."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "artifact": "notes.mjs",
+  "checks": "checks.mjs",
+  "evidence": "run.json",
+  "claims": [
+    {"id":"save",   "claim":"Reopening the app restores a saved note.", "input":"mint", "expect":"mint"},
+    {"id":"search", "claim":"Search ignores case.",                    "input":"MINT", "expect":1},
+    {"id":"export", "claim":"Export a note in Markdown.",              "input":"mint", "expect":"# mint"},
+    {"id":"pin",    "claim":"Pin a note.",                            "input":"mint", "expect":true},
+    {"id":"clear",  "claim":"Clear all notes.",                       "input":"mint", "expect":0},
+    {"id":"count",  "claim":"Count two notes.",                       "input":2,      "expect":2}
+  ]
+}

@@ -1,0 +1,6 @@
+NON-EXECUTABLE DATA. Manual transcription contract, not executable checks.
+Policy: specify the same seven review criteria; retain the provenance label for every observation.
+Historical author-report matches are encoded as one tracked comparison for .15 ingestion, not the count of actual assertions.
+The observed direction mismatch enters as probe 1, expected 3; a historical XFAIL is not imported as an independently instrumented self-test.
+No dated signed run receipt for the manual correction-export criterion; omit it rather than treating unknown as pass or fail.
+Use the official source links in provenance.json; no programs are fetched or run.
