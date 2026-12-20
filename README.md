@@ -11,6 +11,12 @@ AIのコードを全部は読み切れない個人開発者へ。**コードを�
 
 ## すぐ試す
 
+- **30秒で仕組みを見る：** [付属テストを動かしたデモGIF](docs/demo-ja.gif)（作成・検証役は台本）。
+- **Node.jsなしで操作する：** [ソースZIPをダウンロード](https://github.com/Cann10/RunTheClaim/archive/refs/heads/main.zip) して展開し、`RunTheClaim-main/docs/compare-stateink-browser.html` をブラウザーで開く。付属の前後ファイルでその場で照合を試せます。
+- **実際のAIとの往復を確認する：** [WindowsのClaude Code実証](docs/claude-pilot.md) · [Macの公式Codex実証](docs/codex-pilot.md)。どちらも限定した架空データによる実験です。
+
+### CLIで実行する場合
+
 Node.js 22.13.0以降の22系、または24.0.0以上が必要です。追加インストール、npmの公開パッケージ、AIアカウントは不要です。
 
 ```sh
@@ -23,13 +29,13 @@ node review.mjs --demo
 
 ## まず見る：あと1件、何が足りない？（Node.js不要）
 
-ZIPを保存・展開し、同梱の [CSV実演記録](docs/csv-proof-walkthrough.html)（`runtheclaim/docs/csv-proof-walkthrough.html`）をブラウザーで開きます。
+上のソースZIPを保存・展開し、同梱の [CSV実演記録](docs/csv-proof-walkthrough.html)（展開したフォルダの `docs/csv-proof-walkthrough.html`）をブラウザーで開きます。
 
 **実行した2条件は合格。全件空欄は未確認。** 仮に作者が「対応した」と書いても保留のまま。同じ修正版に全件空欄を実際に渡して期待0件・実測0件だったとき、この3条件は初めて合格になります。ブラウザーの「保存済みの追加結果を見る」は、作成時の記録を表示するだけです。
 
 ### 同じ過程を手元で再現する
 
-展開した `runtheclaim` フォルダで Node.js 22.13.0以降の22系、または24.0.0以上を使用します。追加インストールやAIアカウントは不要です。
+展開した `review.mjs` のあるフォルダで Node.js 22.13.0以降の22系、または24.0.0以上を使用します。追加インストールやAIアカウントは不要です。
 
 ```sh
 node review.mjs --demo-proof --report csv-proof.html
@@ -41,7 +47,7 @@ node review.mjs --demo-proof --report csv-proof.html
 
 ## 手元で動かす：2件とも通っても、全体は保留
 
-展開した `runtheclaim` フォルダで、Node.js 22.13.0以降の22系、または24.0.0以上を使います。追加インストールやAIアカウントは不要です。
+展開した `review.mjs` のあるフォルダで、Node.js 22.13.0以降の22系、または24.0.0以上を使います。追加インストールやAIアカウントは不要です。
 
 ```sh
 node review.mjs --demo-coverage --report csv-coverage.html
@@ -63,11 +69,11 @@ node review.mjs --demo-coverage --report csv-coverage.html
 
 ## StateInkで書き出した前後2ファイルを、そのまま比較
 
-**まずはファイル不要で試す。** 単体HTML、またはZIPを展開した `runtheclaim/docs/compare-stateink-browser.html` をブラウザーで開きます。「付属の見本を試す」→「B → A を条件にする」→「組になる見本で照合」。組になる見本は3条件合格。同じ「前」で照合すると2条件合格・1条件要確認で保留です。結果を見せるだけのページと違い、付属の2つの書き出しを**その場で比較**します。StateInk本体やOCRは起動しません。
+**まずはファイル不要で試す。** 単体HTML、またはZIPを展開した `docs/compare-stateink-browser.html` をブラウザーで開きます。「付属の見本を試す」→「B → A を条件にする」→「組になる見本で照合」。組になる見本は3条件合格。同じ「前」で照合すると2条件合格・1条件要確認で保留です。結果を見せるだけのページと違い、付属の2つの書き出しを**その場で比較**します。StateInk本体やOCRは起動しません。
 
 **自分の書き出しを比べる。** 「自分のJSONに切り替える」から、前のJSON → 対象の矢印・反転後に期待する向きの固定 → 後のJSON。状態の並びは矢印の向きで入れ替わりません。「前のJSONで読んだ向き」と「固定前の期待」を見比べてから進めます。見本の条件や結果は持ち越しません。Node.js・アカウント不要で、JavaScriptが使えるブラウザーが必要です。ファイルは送信・保存しません。
 
-**別のHTMLに結果を保存する。** 対応Node.jsのCLIを使います。ZIPにはStateInkの画面で実際に書き出した未編集のサンプルJSON2点も付属します。展開した `runtheclaim` フォルダで、次の1行を試せます。
+**別のHTMLに結果を保存する。** 対応Node.jsのCLIを使います。ZIPにはStateInkの画面で実際に書き出した未編集のサンプルJSON2点も付属します。展開した `review.mjs` のあるフォルダで、次の1行を試せます。
 
 ~~~sh
 node review.mjs --compare-stateink demo/stateink-comparison/before-stateink.json demo/stateink-comparison/after-stateink.json --transition qa-link --expect qa-b qa-a --report stateink-comparison.html
@@ -138,7 +144,7 @@ node review.mjs --claims demo/claims/fixed/claims.json
 > 修正1回・検証2回。採用するかは人が判断します。<br>
 > デモ：作成・検証役は台本。付属テストは実行しました。
 
-Node.js 22.13.0以降の22系、または24.0.0以上。展開した `runtheclaim` フォルダで実行します。
+Node.js 22.13.0以降の22系、または24.0.0以上。展開した `review.mjs` のあるフォルダで実行します。
 
 ```sh
 node review.mjs --demo
@@ -232,7 +238,7 @@ CLIから試すなら、[許可したローカル作成役との往復](docs/std
 <details>
 <summary>ローカルのnpmパッケージで試す場合</summary>
 
-`runtheclaim-0.5.0-stdio.28.tgz` のあるフォルダで実行します。ソースから作る場合は、先に `runtheclaim` フォルダで `npm pack` を実行してください。
+`runtheclaim-0.5.0-stdio.28.tgz` のあるフォルダで実行します。ソースから作る場合は、先に `review.mjs` のあるフォルダで `npm pack` を実行してください。
 
 ```sh
 npx --offline --yes --package=./runtheclaim-0.5.0-stdio.28.tgz runtheclaim --demo-coverage --report csv-coverage.html
