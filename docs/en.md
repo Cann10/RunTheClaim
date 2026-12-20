@@ -9,9 +9,15 @@ Building solo and can't review every line? **Run the behavior and check the evid
 
 **Before running:** Use `--connect` only with a reviewed maker, candidate and fixed check in a disposable workspace without secrets. No shell and an empty environment do not mean OS or network isolation. [Safety and logs](../SECURITY.md) · [Privacy and limits](privacy.md).
 
+## Start here
+
+- **Watch a 30-second example:** [recording of bundled tests](demo-ja.gif) (scripted maker and verifier; real test execution).
+- **Try without Node.js:** [download the source ZIP](https://github.com/Cann10/RunTheClaim/archive/refs/heads/main.zip), extract it, and open `RunTheClaim-main/docs/compare-stateink-browser.html` in a JavaScript-enabled browser.
+- **Read the limited live-provider evidence:** [Claude Code on Windows](claude-pilot.md) · [official Codex on Mac](codex-pilot.md). Both are narrow synthetic trials, not general repository repair.
+
 ## One missing check: see it without running anything
 
-Save and extract the ZIP, then open `runtheclaim/docs/csv-proof-walkthrough.html`. This [Japanese browser walkthrough](csv-proof-walkthrough.html) displays real saved results from the bundled CSV; the controls only reveal details. Two observed passes leave the third all-blank case unverified. An author's hypothetical “done” changes nothing. The exact same fixed version passes the declared three-case scope only after a separate run actually returns zero for the all-blank case.
+Download and extract the source ZIP above, then open `RunTheClaim-main/docs/csv-proof-walkthrough.html`. This [Japanese browser walkthrough](csv-proof-walkthrough.html) displays real saved results from the bundled CSV; the controls only reveal details. Two observed passes leave the third all-blank case unverified. An author's hypothetical “done” changes nothing. The exact same fixed version passes the declared three-case scope only after a separate run actually returns zero for the all-blank case.
 
 ```sh
 node review.mjs --demo-proof --report csv-proof.html
