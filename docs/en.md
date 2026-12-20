@@ -7,7 +7,7 @@
 
 Building solo and can't review every line? **Run the behavior and check the evidence, beyond reading a diff.** Tie each declared “done” claim to a check you control.
 
-**Before running:** Use `--connect` only with a reviewed maker, candidate and fixed check in a disposable workspace without secrets. No shell and an empty environment do not mean OS or network isolation. [Safety and logs](../SECURITY.md) · [Privacy and limits](privacy.md).
+**Before running:** Use `--connect` only with a reviewed maker, candidate and fixed check in a disposable workspace without secrets. No shell and an explicit child environment do not mean OS or network isolation. Native Windows `--connect` is not supported: Node/libuv adds certain standard environment variables. [Safety and logs](../SECURITY.md) · [Privacy and limits](privacy.md).
 
 ## Start here
 
@@ -37,7 +37,7 @@ node review.mjs --demo-coverage --report csv-coverage.html
 
 Open the generated Japanese `csv-coverage.html`. The original fixture raised a TypeError on a blank field, then both checks passed on a prepared version under the same checker. The third declared condition, **all fields blank returns 0**, was not tested, so the whole example stays **HOLD (exit 1)**. Exit 1 is the expected verdict even after successful export. The repair is scripted. For English console output, use `--demo-coverage --en`. [Scope and exit codes](coverage-demo.md).
 
-The native Windows CLI for this CSV example and live official Codex, Claude Code or Orca round trips are unverified. Human time savings and full system safety have not been measured. For a three-file receipt covering only the two executed CSV cases, see [the separate reproduction command](reproduce-offline.md).
+Native Windows .28 reproduced the offline CSV HOLD (exit 1), the added-check PASS (exit 0), and the bundled offline smoke (exit 0). [Measured Windows scope and limits](windows-native-smoke.md). Live official Codex, Claude Code or Orca round trips for this CSV example remain unverified. Human time savings and full system safety have not been measured. For a three-file receipt covering only the two executed CSV cases, see [the separate reproduction command](reproduce-offline.md).
 
 ## Compare two original StateInk JSON exports
 

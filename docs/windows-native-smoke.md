@@ -1,8 +1,24 @@
 # Windowsネイティブの追試 / Native Windows smoke
 
-**Windows実機のEdgeで確認済みなのは、旧 .20 のブラウザー比較です。** 単体HTMLをローカルで開いて付属見本を試し、ファイル選択から同梱の書き出し2点も照合しました。期待B→Aで正順は3合格、同一は2合格・1要確認、逆順は1合格・2要確認。他の版やWindowsネイティブのNode/npmは、この確認に含めません。
+**旧 .20 のWindows実機Edgeで確認したブラウザー比較：** 単体HTMLをローカルで開いて付属見本を試し、ファイル選択から同梱の書き出し2点も照合しました。期待B→Aで正順は3合格、同一は2合格・1要確認、逆順は1合格・2要確認。この旧版の確認には他の版やWindowsネイティブのNode/npmを含めません。
 
-**以下はWindowsネイティブCLIの未実施手順です。** 実機上のPowerShellで、WSL・Linuxコンテナ・ホストCIとは分けて記録してください。本人が許可した検証機で、秘密のない作業場所だけを使います。インストール、管理者権限、外部AI、アカウントの操作は不要です。必要な既設Nodeがない場合は手順を止めます。
+## .28の実測（2026-12-21 JST）
+
+GitHubから取得した公開コミット [`d316c05`](https://github.com/Cann10/RunTheClaim/tree/d316c0538627a79b77d00a972b9233557ce9d102) のZIPを別フォルダへ展開。Windows 10.0.26300、win32/x64、Node v24.22.3、npm 11.19.1、PowerShell 7.7.0。取得ZIPのSHA-256は `381a58cecd11ad0352b275fbcb36f2b81d1431ab29b94cb5a656705ad91fb3d5`。これは今回取得したアーカイブの記録であり、別のZIPのハッシュを保証しません。
+
+| 実行 | 結果 |
+| --- | --- |
+| `node review.mjs --demo` | 6/6、終了0（台本） |
+| `--demo-proof --report` | 追加後3/3、HTML生成、終了0 |
+| `--demo-coverage --report` | 2条件合格・第3条件未確認、HTML生成、期待どおり終了1 |
+| `node scripts/smoke-offline.mjs` | 終了0（公式Codex接続は未確認） |
+| `npm test` | **225中204成功、3失敗、18スキップ、終了1** |
+
+`stdio-maker.test.mjs` の3件でWindows非互換を確認。明示的に `env:{}` を渡した子プロセスにもWindows標準変数11個が現れ、同梱作成役の環境検査で拒否されます。[対象Node/libuvのソース](https://github.com/nodejs/node/blob/v24.22.3/deps/uv/src/win/process.c)にも標準変数を補う処理があります。**Windowsネイティブの `--connect` は未対応。安全チェックを緩めてPASSにしないでください。** カラー／日本語表示は端末の文字コードにも依存します。実AI起動、外部モデル接続・課金、公開パッケージへのインストールは今回行っていません。
+
+## 再現するための手順
+
+**以下は配布ZIP・tgzを使った別の追試手順です。** 実機上のPowerShellで、WSL・Linuxコンテナ・ホストCIとは分けて記録してください。本人が許可した検証機で、秘密のない作業場所だけを使います。インストール、管理者権限、外部AI、アカウントの操作は不要です。必要な既設Nodeがない場合は手順を止めます。
 
 ## 1. 検証物の同一性と環境
 
@@ -97,4 +113,4 @@ npmローカル導入（実施した場合だけ）:
 
 裸の不具合ログ・スクリーンショットは添付しません。失敗しても管理者昇格、環境の権限緩和、別OSの結果で埋め合わせることはしません。
 
-**EN:** Windows Edge on .20 was tested as a local browser flow only. Native CLI steps are planned. Verify the exact archive hash, native `win32` and the actual Node/npm versions. Observe the saved HOLD independently from the two real scripted demos and the local-only Codex check. Native Windows, WSL, hosted runners and local npm installs are distinct evidence classes.
+**EN:** Windows Edge on .20 was tested as a local browser flow only. The .28 public source archive was also tested on native Windows: offline demos and smoke passed as described above, but the test suite reported 204 pass / 3 fail / 18 skip. Native Windows `--connect` is unsupported because the platform supplies standard environment variables even with an explicit empty environment object. The following archive/tgz steps remain separate reproduction instructions. Verify the exact archive hash, native `win32` and the actual Node/npm versions. Observe the saved HOLD independently from the two real scripted demos and the local-only Codex check. Native Windows, WSL, hosted runners and local npm installs are distinct evidence classes.
