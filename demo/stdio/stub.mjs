@@ -1,13 +1,23 @@
 // Offline self-test stand-in. No model, credentials or network.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {parse} from 'node:path';
 const [mode,fixed]=process.argv.slice(2);
 assert.ok(['repair','repeat','blocked','bad','noise','oversize','timeout','write'].includes(mode));
 assert.equal(fixed,'fixed literal ; never a shell');
 // macOS may synthesize this locale variable even for spawn({env:{}}).
 // All inherited credentials and any other environment values remain forbidden.
 const keys=Object.keys(process.env);
-assert.deepEqual(keys.filter(key=>!(process.platform==='darwin'&&key==='__CF_USER_TEXT_ENCODING')),[]);
+if (process.platform==='win32') {
+  const cwd=process.cwd(), root=parse(cwd).root;
+  assert.deepEqual(keys.sort(),['HOMEDRIVE','HOMEPATH','LOGONSERVER','PATH','SYSTEMDRIVE','SYSTEMROOT','TEMP','TMP','USERDOMAIN','USERNAME','USERPROFILE','WINDIR'].sort());
+  assert.equal(process.env.HOMEDRIVE,root.slice(0,2));
+  assert.equal(process.env.HOMEPATH,cwd.slice(2));
+  for (const key of ['TEMP','TMP','USERPROFILE']) assert.equal(process.env[key],cwd);
+  for (const key of ['LOGONSERVER','PATH','USERDOMAIN','USERNAME']) assert.equal(process.env[key],'');
+  assert.equal(process.env.WINDIR,process.env.SYSTEMROOT);
+  assert.equal(process.env.SYSTEMDRIVE,parse(process.env.SYSTEMROOT).root.slice(0,2));
+} else assert.deepEqual(keys.filter(key=>!(process.platform==='darwin'&&key==='__CF_USER_TEXT_ENCODING')),[]);
 const request=JSON.parse(readFileSync(0,'utf8'));
 assert.deepEqual(Object.keys(request).sort(),['claimed','feedback','round','schema','source','task']);
 assert.equal(request.schema,1);

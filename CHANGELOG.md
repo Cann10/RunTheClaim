@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0-stdio.29 — Windows local connector
+
+- Fix the native Windows fixed local subprocess connector without inheriting the parent PATH or account fields; check both maker and verifier with synthetic credentials.
+- Verify native Windows Node 24.22.3; keep live AI provider verification and OS isolation out of scope.
+
+
 ## 0.5.0-stdio.26 (Private preview)
 
 - Serialize archived-proof JSON as ASCII-safe escapes so PowerShell can parse the Japanese error guidance even when the native stdout decoder uses CP932. Parsed text, exit codes and the matching proof's output bytes are unchanged. Keep human guidance in Japanese on stderr.

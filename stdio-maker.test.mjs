@@ -12,7 +12,7 @@ const PRIVATE='DO-NOT-INHERIT-or-print-123';
 const read=f=>JSON.parse(readFileSync(f,'utf8'));
 function invoke(cwd, program,args,want) {
   const result=spawnSync(process.execPath,[program,...args],{encoding:'utf8',cwd,timeout:15000,
-    env:{...process.env,FAKE_TEST_CREDENTIAL:PRIVATE}});
+    env:{...process.env,FAKE_TEST_CREDENTIAL:PRIVATE,...(process.platform==='win32'?{PATH:PRIVATE,LOGONSERVER:PRIVATE,USERDOMAIN:PRIVATE,USERNAME:PRIVATE}:{})}});
   assert.ifError(result.error);
   assert.equal(result.status,want,result.stderr+result.stdout);
   return result;
@@ -33,6 +33,21 @@ function trial(t) {
 
 test('stdin redacted boundary, explicit fixed program, real checker, repair, same scope, isolated files, and separate progress',t=>{
   const {tmp,root,approved,staged,run}=trial(t);
+  // Check the real verifier as well as the maker. The verifier must receive the
+  // challenge, but not even the parent's automatic Windows account/path values.
+  const checks=join(approved,'checks.mjs');
+  const checkEnv=[
+    "import assert from 'node:assert/strict';",
+    "assert.ok(process.env.FE_CLAIM_CHALLENGE);",
+    "assert.equal(process.env.FAKE_TEST_CREDENTIAL,undefined);",
+    "if(process.platform==='win32'){",
+    "  assert.deepEqual(Object.keys(process.env).sort(),['FE_CLAIM_CHALLENGE','HOMEDRIVE','HOMEPATH','LOGONSERVER','PATH','SYSTEMDRIVE','SYSTEMROOT','TEMP','TMP','USERDOMAIN','USERNAME','USERPROFILE','WINDIR'].sort());",
+    "  for(const k of ['PATH','LOGONSERVER','USERDOMAIN','USERNAME']) assert.equal(process.env[k],'');",
+    "  for(const k of ['TEMP','TMP','USERPROFILE']) assert.equal(process.env[k],process.cwd());",
+    "} else assert.deepEqual(Object.keys(process.env).filter(k=>!(process.platform==='darwin'&&k==='__CF_USER_TEXT_ENCODING')),['FE_CLAIM_CHALLENGE']);",
+    "",
+  ].join('\n');
+  writeFileSync(checks,checkEnv+readFileSync(checks,'utf8'));
   const stable=Object.fromEntries(readdirSync(approved).map(n=>[n,readFileSync(join(approved,n),'utf8')]));
   const auditFile=join(root,'audit.json');
   const {stdout,stderr}=run(['--progress','--audit',auditFile]);

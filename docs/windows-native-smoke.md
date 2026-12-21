@@ -14,7 +14,17 @@ GitHubから取得した公開コミット [`d316c05`](https://github.com/Cann10
 | `node scripts/smoke-offline.mjs` | 終了0（公式Codex接続は未確認） |
 | `npm test` | **225中204成功、3失敗、18スキップ、終了1** |
 
-`stdio-maker.test.mjs` の3件でWindows非互換を確認。明示的に `env:{}` を渡した子プロセスにもWindows標準変数11個が現れ、同梱作成役の環境検査で拒否されます。[対象Node/libuvのソース](https://github.com/nodejs/node/blob/v24.22.3/deps/uv/src/win/process.c)にも標準変数を補う処理があります。**Windowsネイティブの `--connect` は未対応。安全チェックを緩めてPASSにしないでください。** カラー／日本語表示は端末の文字コードにも依存します。実AI起動、外部モデル接続・課金、公開パッケージへのインストールは今回行っていません。
+`stdio-maker.test.mjs` の3件でWindows非互換を確認。明示的に `env:{}` を渡した子プロセスにもWindows標準変数11個が現れ、同梱作成役の環境検査で拒否されます。[対象Node/libuvのソース](https://github.com/nodejs/node/blob/v24.22.3/deps/uv/src/win/process.c)にも標準変数を補う処理があります。**この .28 の時点では Windowsネイティブの `--connect` は未対応でした。** カラー／日本語表示は端末の文字コードにも依存します。実AI起動、外部モデル接続・課金、公開パッケージへのインストールは今回行っていません。
+
+## .29 のWindows接続修正（2026-12-21 JST）
+
+WindowsネイティブのNode v24.22.3で同じ3件の失敗を解消しました。Node/libuvが補う標準変数を無条件に許可するのではなく、OSディレクトリと使い捨て作業場を明示し、親のPATH・ログオン先・ユーザー名・ドメインの値を空にします。作成役と検証役に疑似の親秘密値を入れた試験では、引き継ぎなしを検査します。
+
+- `node --test stdio-maker.test.mjs`: 4/4成功（修正前は3失敗）
+- `npm test`: 225件中207成功、0失敗、18スキップ（既存の公開版制約による）
+- 固定ローカル例の実コードを修正し独立検証で合格。実際のAIサービスやWindows公式Codex CLIはこの修正の検証対象外です。
+
+**EN:** The .29 fix passed the native Windows Node 24.22.3 stdio connector fixture (4/4), and the full existing suite (207 passed, 0 failed, 18 skipped). The passing fixture runs the real local subprocess path and checks the restricted environment on both roles. It does not claim live AI service integration or OS sandboxing.
 
 ## 再現するための手順
 
@@ -113,4 +123,4 @@ npmローカル導入（実施した場合だけ）:
 
 裸の不具合ログ・スクリーンショットは添付しません。失敗しても管理者昇格、環境の権限緩和、別OSの結果で埋め合わせることはしません。
 
-**EN:** Windows Edge on .20 was tested as a local browser flow only. The .28 public source archive was also tested on native Windows: offline demos and smoke passed as described above, but the test suite reported 204 pass / 3 fail / 18 skip. Native Windows `--connect` is unsupported because the platform supplies standard environment variables even with an explicit empty environment object. The following archive/tgz steps remain separate reproduction instructions. Verify the exact archive hash, native `win32` and the actual Node/npm versions. Observe the saved HOLD independently from the two real scripted demos and the local-only Codex check. Native Windows, WSL, hosted runners and local npm installs are distinct evidence classes.
+**EN:** Windows Edge on .20 was tested as a local browser flow only. The .28 public source archive was also tested on native Windows: offline demos and smoke passed as described above, but the test suite reported 204 pass / 3 fail / 18 skip. Native Windows `--connect` was unsupported in that .28 archive because the platform supplied standard environment variables even with an explicit empty environment object. The .29 fix is documented above. The following archive/tgz steps remain separate reproduction instructions. Verify the exact archive hash, native `win32` and the actual Node/npm versions. Observe the saved HOLD independently from the two real scripted demos and the local-only Codex check. Native Windows, WSL, hosted runners and local npm installs are distinct evidence classes.

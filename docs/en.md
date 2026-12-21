@@ -7,7 +7,7 @@
 
 Building solo and can't review every line? **Run the behavior and check the evidence, beyond reading a diff.** Tie each declared “done” claim to a check you control.
 
-**Before running:** Use `--connect` only with a reviewed maker, candidate and fixed check in a disposable workspace without secrets. No shell and an explicit child environment do not mean OS or network isolation. Native Windows `--connect` is not supported: Node/libuv adds certain standard environment variables. [Safety and logs](../SECURITY.md) · [Privacy and limits](privacy.md).
+**Before running:** Use `--connect` only with a reviewed maker, candidate and fixed check in a disposable workspace without secrets. No shell and an explicit child environment do not mean OS or network isolation. Native Windows `--connect` was verified with the fixed local fixture in .29. This is not a new live provider integration. [Safety and logs](../SECURITY.md) · [Privacy and limits](privacy.md).
 
 ## Start here
 

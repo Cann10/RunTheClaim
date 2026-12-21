@@ -4,7 +4,7 @@
 
 **合意済みの実験用コードと独立テストに限ります。** この接続口は、利用者が明示した作成プログラムと候補コードをローカルで実行します。シェルを介さず明示的に子の環境変数を指定しますが、プラットフォームにより標準変数が補われる場合があり、**OSの隔離機能やネット遮断ではありません。** 起動するプログラムが内部で使う機能や、孫プロセスまで制約する機能ではありません。 本番リポジトリ、未確認のコード、秘密のある作業場では起動しないでください。採用・マージ・公開は別に人が決めます。
 
-**Windowsネイティブ:** `--connect` は未対応。Node/libuvの標準変数補完により、.28の同梱作成役が起動時の環境チェックを通過しません。[Windows実測記録](windows-native-smoke.md)。Windowsで動く別入口のClaude Code限定実証と混同しないでください。
+**Windowsネイティブ:** .28の同梱作成役はNode/libuvの標準変数補完で失敗しました。.29でWindowsに必要なOSディレクトリと使い捨ての作業場を指定し、親のPATH・アカウント情報等を引き継がず、固定ローカル作成役・独立検証役の往復を実測確認しました。[Windows実測記録](windows-native-smoke.md)。Windowsで動く別入口のClaude Code限定実証と混同しないでください。
 
 ## まずローカルで試す
 
@@ -55,7 +55,7 @@ node review.mjs --summary local-stdio-demo/audit.json --json > local-stdio-demo/
 
 ## English
 
-**For reviewed code and independent checks in a disposable workspace only.** No shell and an explicit child environment do not constitute OS isolation or network blocking. Native Windows `--connect` is unsupported because platform-supplied standard environment variables violate the fixture's environment assertion. The adapter may start subprocesses; the deadline is not a guarantee that descendants stop. Do not run untrusted repositories or use a workspace containing secrets. You must decide whether to accept or publish the result.
+**For reviewed code and independent checks in a disposable workspace only.** No shell and an explicit child environment do not constitute OS isolation or network blocking. In .29, native Windows `--connect` passes the fixed local fixture after explicitly supplying minimal Windows context, without inheriting the parent PATH or account fields. Live provider calls are not part of this test. The adapter may start subprocesses; the deadline is not a guarantee that descendants stop. Do not run untrusted repositories or use a workspace containing secrets. You must decide whether to accept or publish the result.
 
 Use Node.js 22.13.0 or later in the 22.x line, or 24.0.0 or newer. Run the three commands above from the extracted source. Setup writes a new local configuration, not a credential or an actual agent. The bundled maker is a **scripted local fixture**. A real fixed checker catches one mismatch, then passes the corrected sample after one repair. Run the setup with `repeat` in another folder to observe HOLD. Open `docs/result-view.html` and choose only the exported summary; keep raw evidence and audit files private.
 

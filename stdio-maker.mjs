@@ -3,7 +3,7 @@ import {spawn} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {closeSync, fstatSync, mkdirSync, openSync, readFileSync, realpathSync,
   statSync, writeFileSync} from 'node:fs';
-import {basename, dirname, isAbsolute, join, resolve} from 'node:path';
+import {basename, dirname, isAbsolute, join, parse, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {runLoop} from './claim-loop.mjs';
 import {scope, snapshot} from './claims.mjs';
@@ -67,11 +67,29 @@ function pinExe(file) {
     throw new Error('Expected a trusted executable, not a shell or shell script.');
   return path;
 }
+// libuv fills these Windows variables from the parent if they are absent.
+// Explicitly provide a minimal OS context and an isolated workspace as HOME/TEMP.
+// Do not inherit PATH, account names, logon server, provider keys or arbitrary variables.
+function childEnvironment(cwd, env) {
+  if (process.platform!=='win32') return env;
+  const configuredRoot=process.env.SystemRoot;
+  if (!configuredRoot||!isAbsolute(configuredRoot)) throw new Error('Windows system directory is unavailable.');
+  const osRoot=realpathSync(configuredRoot);
+  const homeRoot=parse(cwd).root, systemRoot=parse(osRoot).root;
+  if (!/^[A-Za-z]:\\$/.test(homeRoot)||!/^[A-Za-z]:\\$/.test(systemRoot)||
+      osRoot===systemRoot||!statSync(osRoot).isDirectory()) throw new Error('Invalid Windows system directory or work drive.');
+  return {
+    HOMEDRIVE:homeRoot.slice(0,2),HOMEPATH:cwd.slice(2),LOGONSERVER:'',
+    PATH:'',SYSTEMDRIVE:systemRoot.slice(0,2),SYSTEMROOT:osRoot,
+    TEMP:cwd,TMP:cwd,USERDOMAIN:'',USERNAME:'',USERPROFILE:cwd,WINDIR:osRoot,
+    ...env,
+  };
+}
 function childJSON(executable,args,{cwd,input,env={},signal,cap=128*1024}) {
   if (signal?.aborted) return Promise.resolve(halt('evidence'));
   return new Promise(done=>{
     let child;
-    try { child=spawn(executable,args,{cwd,env,shell:false,windowsHide:true,stdio:['pipe','pipe','ignore']}); }
+    try { child=spawn(executable,args,{cwd,env:childEnvironment(cwd,env),shell:false,windowsHide:true,stdio:['pipe','pipe','ignore']}); }
     catch { done(halt('permission')); return; }
     let size=0, closed=false;
     const chunks=[];
