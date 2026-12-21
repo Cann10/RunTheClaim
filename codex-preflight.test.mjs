@@ -5,6 +5,7 @@ import {dirname,join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {cpSync,existsSync,linkSync,mkdtempSync,mkdirSync,readFileSync,realpathSync,renameSync,rmSync,symlinkSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
+import {samePinnedId} from './pinned-bundle.mjs';
 
 const source=dirname(fileURLToPath(import.meta.url));
 function lab(t){
@@ -92,4 +93,16 @@ test('preflight rejects other modes and paths without writing a CI summary',t=>{
     assert.match(p.stderr,/Usage:/);
   }
   assert.ok(!existsSync(join(fixture.home,'elsewhere.json')));
+});
+
+test('legacy Windows volume fallback needs the containing handle and an exact full-width file ID',()=>{
+  const ino=9007199254740993n,file={dev:73n,ino};
+  assert.equal(samePinnedId({dev:73n,ino},file),true);
+  assert.equal(samePinnedId({dev:0n,ino},file),false);
+  assert.equal(samePinnedId({dev:0n,ino},file,73n),true);
+  assert.equal(samePinnedId({dev:(1n<<40n)+73n,ino},file,73n),true);
+  assert.equal(samePinnedId({dev:0n,ino},file,72n),false);
+  assert.equal(samePinnedId({dev:74n,ino},file,73n),false);
+  assert.equal(samePinnedId({dev:0n,ino:ino-1n},file,73n),false);
+  assert.equal(samePinnedId({dev:0n,ino},{dev:0n,ino},0n),false);
 });

@@ -1,5 +1,5 @@
-import {closeSync,constants,fstatSync,lstatSync,openSync,readSync} from 'node:fs';
-import {createHash} from 'node:crypto';
+import {lstatSync} from 'node:fs';
+import {matchesPinnedFile} from './pinned-bundle.mjs';
 import {fileURLToPath} from 'node:url';
 
 // Only these fixed files in the distribution are inspected. No program,
@@ -24,21 +24,7 @@ function matches([leaf,size,expected]) {
       if(!lstatSync(new URL('./'+parts.slice(0,i).join('/'),import.meta.url)).isDirectory())return false;
     }
     const path=fileURLToPath(new URL('./'+leaf,import.meta.url));
-    const before=lstatSync(path);
-    if(!before.isFile()||before.nlink!==1||before.size!==size)return false;
-    const fd=openSync(path,constants.O_RDONLY|(constants.O_NOFOLLOW??0)|(constants.O_NONBLOCK??0));
-    try {
-      const info=fstatSync(fd);
-      if(!info.isFile()||info.nlink!==1||info.size!==size||info.dev!==before.dev||info.ino!==before.ino)return false;
-      const bytes=Buffer.alloc(size+1);
-      let offset=0;
-      while(offset<bytes.length){
-        const n=readSync(fd,bytes,offset,bytes.length-offset,null);
-        if(!n)break;
-        offset+=n;
-      }
-      return offset===size&&createHash('sha256').update(bytes.subarray(0,size)).digest('hex')===expected;
-    } finally { closeSync(fd); }
+    return matchesPinnedFile(path,size,expected);
   } catch { return false; }
 }
 

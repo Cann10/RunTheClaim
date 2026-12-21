@@ -81,6 +81,7 @@
     "docs/report.md",
     "docs/runtime-report.html",
     "codex-preflight.mjs",
+    "pinned-bundle.mjs",
     "docs/codex-preflight.md",
     "claim-report.mjs",
     "quickstart.mjs",

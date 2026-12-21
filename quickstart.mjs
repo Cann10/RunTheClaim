@@ -1,6 +1,6 @@
 // First-run preview: the only input is the exact, distributed sample.
-import {createHash} from 'node:crypto';
-import {closeSync,constants,fstatSync,lstatSync,openSync,readSync,realpathSync} from 'node:fs';
+import {realpathSync} from 'node:fs';
+import {matchesPinnedFile} from './pinned-bundle.mjs';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {verify} from './claims.mjs';
@@ -16,21 +16,7 @@ const fixture=[
 ];
 
 function pinned([name,size,want]){
-  const path=join(folder,name),before=lstatSync(path);
-  if(!before.isFile()||before.nlink!==1||before.size!==size)return false;
-  const fd=openSync(path,constants.O_RDONLY|(constants.O_NOFOLLOW??0)|(constants.O_NONBLOCK??0));
-  try {
-    const after=fstatSync(fd);
-    if(!after.isFile()||after.nlink!==1||after.size!==size||after.dev!==before.dev||after.ino!==before.ino)return false;
-    const bytes=Buffer.alloc(size+1);
-    let at=0;
-    while(at<bytes.length) {
-      const n=readSync(fd,bytes,at,bytes.length-at,null);
-      if(n===0)break;
-      at+=n;
-    }
-    return at===size&&createHash('sha256').update(bytes.subarray(0,size)).digest('hex')===want;
-  } finally { closeSync(fd); }
+  return matchesPinnedFile(join(folder,name),size,want);
 }
 
 function readPreview(en) {
