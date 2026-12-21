@@ -30,35 +30,35 @@ function matches([leaf,size,expected]) {
 
 export function inspectCodexPreview() {
   const matched=bundled.filter(matches).length;
-  const host=process.platform==='darwin'?'macos_pilot_scope':'outside_macos_pilot_scope';
+  const host=process.platform==='win32'&&process.arch==='x64'?'windows_x64_pilot_scope':process.platform==='darwin'?'macos_pilot_scope':'outside_macos_pilot_scope';
   const status=matched===bundled.length?'MATCH':'MISMATCH';
   return {
     schema:1, kind:'runtheclaim.codex-preflight', scope:'offline_only',
     bundledEvidence:{status,matched,expected:bundled.length},
     officialCodex:{status:'UNVERIFIED',host,cli:'NOT_CHECKED',login:'NOT_CHECKED',model:'NOT_RUN'},
     nextStep:status==='MISMATCH'?'use_fresh_private_package':
-      host==='macos_pilot_scope'?'verify_dedicated_sign_in_and_allowance_separately':'separate_macos_pilot_required',
+      ['macos_pilot_scope','windows_x64_pilot_scope'].includes(host)?'verify_dedicated_sign_in_and_allowance_separately':'separate_macos_pilot_required',
   };
 }
 
 export function formatCodexPreview(result,en=false) {
   const {status,matched,expected}=result.bundledEvidence;
   const fraction=matched+'/'+expected;
-  const mac=result.officialCodex.host==='macos_pilot_scope';
+  const pilot=['macos_pilot_scope','windows_x64_pilot_scope'].includes(result.officialCodex.host);
   if(en)return [
     'Codex preflight (offline only)',
     'Bundled report and test files: '+fraction+' match the reference.',
     'Official Codex: UNVERIFIED. This command did not launch the vendor CLI, sign in or run a model.',
     status==='MISMATCH'?'Next: re-extract a trusted copy of this private package before running a demo.':
-      mac?'Next: confirm dedicated sign-in and allowance separately before any synthetic live trial.':
-          'Next: official integration testing is a separate macOS pilot; use the bundled offline demo here.',
+      pilot?'Next: confirm dedicated sign-in and allowance separately before any synthetic live trial.':
+          'Next: the live pilot is limited to documented configurations; use the bundled offline demo here.',
   ].join('\n');
   return [
     'Codex事前チェック（オフライン）',
     '同梱の実行レポート・検査ファイル：'+fraction+' 件が配布時の内容と一致。',
     '公式Codex：未確認。このコマンドでは、公式CLIの起動・サインイン・モデル実行は行いません。',
     status==='MISMATCH'?'次に：この非公開パッケージの信頼できるコピーを展開し直してください。':
-      mac?'次に：合成データで実接続を試す前に、専用サインインの完了と利用枠を別に確認してください。':
-          '次に：実接続は別途macOSで試験します。この環境では付属のオフラインデモを試せます。',
+      pilot?'次に：合成データで実接続を試す前に、専用サインインの完了と利用枠を別に確認してください。':
+          '次に：実接続は文書に記載した限定環境だけが対象です。この環境では付属のオフラインデモを試せます。',
   ].join('\n');
 }

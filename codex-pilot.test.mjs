@@ -72,5 +72,19 @@ test('neither agreement with an incorrect repair nor approval of missing evidenc
   for(const o of [{maker:'{"from":"A","to":"B","event":"step"}'},{review:'{"original":"HOLD","candidate":"PASS","unrun":"PASS"}'}])assert.equal((await mock(o).run()).status,'HOLD');
 });
 test('unsupported platforms and alternate providers do not launch',async()=>{
-  const m=mock();assert.equal((await m.run({platform:'win32'})).reason,'unsupported_platform');assert.equal((await m.run({env:{OPENAI_API_KEY:'toy'}})).reason,'conflicting_environment');assert.equal(m.stats.launches,0);
+  const m=mock();assert.equal((await m.run({platform:'linux'})).reason,'unsupported_platform');assert.equal((await m.run({env:{OPENAI_API_KEY:'toy'}})).reason,'conflicting_environment');assert.equal(m.stats.launches,0);
+});
+
+test('Windows candidate keeps two independent quota and role gates',async()=>{
+  const a=mock(),r=await a.run({platform:'win32'});
+  assert.equal(r.status,'PASS');assert.equal(r.quotaChecksPassed,2);assert.equal(r.modelTurnsRequested,2);assert.equal(a.stats.threads,2);
+  const b=mock({badRate:2}),s=await b.run({platform:'win32'});
+  assert.equal(s.status,'HOLD');assert.equal(s.quotaChecksPassed,1);assert.equal(s.modelTurnsRequested,1);assert.equal(b.stats.turns,1);
+  const c=mock();assert.equal((await c.run({platform:'win32',env:{OPENAI_API_KEY:'toy'}})).reason,'conflicting_environment');assert.equal(c.stats.launches,0);
+});
+
+test('Windows candidate preserves HOLD for changed account, endpoint, invalid or unsupported claims',async()=>{
+  for(const [input,turns] of [[{switchAccount:true},1],[{base:'https://example.invalid/'},0],[{tools:true},0],[{startupPlan:'pro'},0],[{review:'{"original":"HOLD","candidate":"PASS","unrun":"PASS"}'},2],[{maker:'{"from":"A","to":"B","event":"step"}'},2]]){
+    const w=mock(input);const r=await w.run({platform:'win32'});assert.equal(r.status,'HOLD');assert.equal(w.stats.turns,turns);
+  }
 });
