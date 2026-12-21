@@ -1,14 +1,14 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
-import {existsSync,mkdirSync,mkdtempSync,readFileSync,readdirSync,rmSync,symlinkSync,writeFileSync} from 'node:fs';
+import {existsSync,mkdirSync,mkdtempSync,readdirSync,readFileSync,realpathSync,rmSync,symlinkSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {fileURLToPath} from 'node:url';
 
 const cli=fileURLToPath(new URL('./review.mjs',import.meta.url));
 function temp(t) {
-  const cwd=mkdtempSync(join(tmpdir(),'feature-evidence-first-'));
+  const cwd=mkdtempSync(join(realpathSync(tmpdir()),'feature-evidence-first-'));
   t.after(()=>rmSync(cwd,{recursive:true,force:true}));
   return cwd;
 }
@@ -64,7 +64,10 @@ test('symlink, preexisting file and invalid custom values create nothing in the 
   if(process.platform!=='win32'){
     symlinkSync(join(cwd,'target'),join(cwd,'link'));
     call(cwd,['--init-claims','link/new'],2);
+    call(cwd,['--init-claims',join(cwd,'link','new')],2);
     assert.deepEqual(readdirSync(join(cwd,'target')),[]);
+    call(cwd,['--init-claims',join(cwd,'target','new')]);
+    assert.ok(existsSync(join(cwd,'target','new','claims.json')));
   }
   put(join(cwd,'existing'),'integrity');
   call(cwd,['--init-claims','existing'],2);

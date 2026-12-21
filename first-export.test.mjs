@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
-import {existsSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
+import {existsSync,mkdtempSync,readFileSync,realpathSync,rmSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -19,7 +19,7 @@ function run(program,args,cwd,expect=0) {
   return p.stdout;
 }
 function newDir(t) {
-  const cwd=mkdtempSync(join(tmpdir(),'feature-evidence-named-'));
+  const cwd=mkdtempSync(join(realpathSync(tmpdir()),'feature-evidence-named-'));
   t.after(()=>rmSync(cwd,{recursive:true,force:true}));
   return cwd;
 }

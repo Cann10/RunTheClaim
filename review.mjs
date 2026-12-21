@@ -262,7 +262,7 @@ try{
     process.exitCode=result.status==='PASS'?0:1;
   }
   else if(a==='--verify-ai-evidence') {
-    if(args.length!==1)throw new Error(usage);
+    if(args.length!==1)throw new Error('Usage: '+invocation+' --verify-ai-evidence < archive.zip\nPass the ZIP on stdin, not as a filename or option. No input was read.');
     const {recheckFromStdin,proofExitCode,proofInputHint,proofJSON}=await import('./demo/ai-roundtrip/saved-proof.mjs');
     const result=await recheckFromStdin();
     process.stdout.write(proofJSON(result));

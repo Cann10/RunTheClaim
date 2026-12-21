@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
-import {existsSync,mkdtempSync,readFileSync,readdirSync,rmSync,writeFileSync} from 'node:fs';
+import {existsSync,mkdtempSync,readdirSync,readFileSync,realpathSync,rmSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {fileURLToPath} from 'node:url';
@@ -18,7 +18,7 @@ function invoke(cwd, program,args,want) {
   return result;
 }
 function trial(t) {
-  const tmp=mkdtempSync(join(tmpdir(),'feature-evidence-stdio-'));
+  const tmp=mkdtempSync(join(realpathSync(tmpdir()),'feature-evidence-stdio-'));
   t.after(()=>rmSync(tmp,{recursive:true,force:true}));
   const root=join(tmp,'個人用 作業');
   invoke(tmp,setup,[root],0);

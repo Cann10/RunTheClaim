@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {existsSync,mkdtempSync,readFileSync,readdirSync,rmSync,writeFileSync} from 'node:fs';
+import {closeSync,existsSync,mkdtempSync,openSync,readFileSync,readdirSync,rmSync,writeFileSync} from 'node:fs';
 import {spawn,spawnSync} from 'node:child_process';
 import {once} from 'node:events';
 import {createHash} from 'node:crypto';
@@ -25,7 +25,8 @@ const run=(t,input,extra=[])=>{
  writeFileSync(join(dir,'existing.txt'),'unchanged');
  t.after(()=>rmSync(dir,{recursive:true,force:true}));
  const env={HOME:dir,TEMP:dir,TMPDIR:dir,LANG:'C.UTF-8'};
- const r=spawnSync(process.execPath,[cli,mode,...extra],{cwd:dir,env,input,encoding:'utf8',timeout:12000});
+ const stdin=typeof input==='number'?{stdio:[input,'pipe','pipe']}:{input};
+ const r=spawnSync(process.execPath,[cli,mode,...extra],{cwd:dir,env,...stdin,encoding:'utf8',timeout:12000});
  assert.ifError(r.error);
  assert.deepEqual(readdirSync(dir),['existing.txt']);
  assert.equal(readFileSync(join(dir,'existing.txt'),'utf8'),'unchanged');
@@ -102,9 +103,37 @@ test('this mode rejects filenames/options and never echoes unknown input bytes',
  const raw=run(t,Buffer.from(unwanted));
  assert.equal(raw.status,1);
  assert.ok(!(raw.stdout+raw.stderr).includes(unwanted));
- const args=run(t,wrongArchive,['../../outside.zip']);
- assert.equal(args.status,2);
- assert.equal(args.stdout,'');
+ // Match the documented `< archive.zip`. The CLI must reject bad arguments
+ // without reading stdin; spawnSync's own pipe writer can legitimately get EPIPE.
+ const dir=mkdtempSync(join(tmpdir(),'rtcae-input-'));
+ t.after(()=>rmSync(dir,{recursive:true,force:true}));
+ const data=Buffer.from(wrongArchive);data.write(unwanted);
+ const source=join(dir,'input.zip');writeFileSync(source,data);
+ const fd=openSync(source,'r');
+ try{
+  const args=run(t,fd,['../../outside.zip']);
+  assert.equal(args.status,2);assert.equal(args.signal,null);assert.equal(args.stdout,'');
+  assert.match(args.stderr,/--verify-ai-evidence < archive\.zip/);assert.ok(!args.stderr.includes(unwanted));
+  assert.deepEqual(readFileSync(fd),data,'redirected stdin must remain completely unread');
+ }finally{closeSync(fd);}
+});
+
+test('a bad evidence option exits without waiting for a pipe producer to send EOF',async t=>{
+ const dir=mkdtempSync(join(tmpdir(),'rtcae-invalid-pipe-'));
+ t.after(()=>rmSync(dir,{recursive:true,force:true}));
+ const unknown='--SYNTHETIC-UNKNOWN-OPTION';
+ const child=spawn(process.execPath,[cli,mode,unknown],{cwd:dir,env:{HOME:dir,TEMP:dir,TMPDIR:dir,LANG:'C.UTF-8'},
+  stdio:['pipe','pipe','pipe'],timeout:6000}); // shorter than the valid-input timeout of 8 s
+ const closed=once(child,'close');
+ let stdout='',stderr='';
+ child.stdout.setEncoding('utf8').on('data',s=>stdout+=s);
+ child.stderr.setEncoding('utf8').on('data',s=>stderr+=s);
+ try{
+  // Keep the writer open: argument rejection must not depend on data or EOF.
+  const [exit,signal]=await closed;
+  assert.equal(signal,null);assert.equal(exit,2);assert.equal(stdout,'');
+  assert.match(stderr,/--verify-ai-evidence < archive\.zip/);assert.ok(!stderr.includes(unknown));assert.deepEqual(readdirSync(dir),[]);
+ }finally{child.stdin.destroy();}
 });
 
 test('machine escapes preserve BMP and astral text, and terminal guidance stays readable',()=>{

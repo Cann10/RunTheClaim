@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {spawnSync} from 'node:child_process';
-import {existsSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
+import {existsSync,mkdtempSync,readFileSync,realpathSync,rmSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
@@ -9,7 +9,7 @@ import {SUPPORTED_NODE_RANGE,supportsNode} from './engine.mjs';
 
 const cli=new URL('./review.mjs',import.meta.url);
 function temp(t) {
-  const dir=mkdtempSync(join(tmpdir(),'runtheclaim-floor-'));
+  const dir=mkdtempSync(join(realpathSync(tmpdir()),'runtheclaim-floor-'));
   t.after(()=>rmSync(dir,{recursive:true,force:true}));
   return dir;
 }

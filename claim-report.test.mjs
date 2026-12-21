@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {spawnSync} from 'node:child_process';
-import {existsSync,mkdtempSync,readFileSync,rmSync,statSync,writeFileSync} from 'node:fs';
+import {existsSync,mkdtempSync,readFileSync,realpathSync,rmSync,statSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {dirname,join} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -13,7 +13,7 @@ const fixed=join(root,'demo/claims/fixed/claims.json');
 const example=join(root,'docs/claim-coverage-demo.html');
 const canary='PRIVATE-CANARY-path-raw-日本<&>';
 function start(t){
-  const cwd=mkdtempSync(join(tmpdir(),'rtc-claims-report-'));
+  const cwd=mkdtempSync(join(realpathSync(tmpdir()),'rtc-claims-report-'));
   t.after(()=>rmSync(cwd,{recursive:true,force:true}));
   return cwd;
 }

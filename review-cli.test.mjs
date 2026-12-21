@@ -1,5 +1,5 @@
 import {spawnSync} from 'node:child_process';
-import {readFileSync,writeFileSync,rmSync,mkdtempSync,existsSync} from 'node:fs';
+import {existsSync,mkdtempSync,readFileSync,realpathSync,rmSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {fileURLToPath} from 'node:url';
@@ -16,7 +16,7 @@ function invoke(...args){
   return result;
 }
 function workspace(t){
-  const dir=mkdtempSync(join(tmpdir(),'feature-evidence-unit-'));
+  const dir=mkdtempSync(join(realpathSync(tmpdir()),'feature-evidence-unit-'));
   t.after(()=>rmSync(dir,{recursive:true,force:true})); // this test's own fresh temporary directory only
   const resolve=p=>join(dir,p);
   const write=(name,x)=>writeFileSync(resolve(name),typeof x==='string'?x:JSON.stringify(x));

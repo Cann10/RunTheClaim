@@ -10,3 +10,13 @@
 **提出前の見直し：** 生の監査、ソース、顧客データ、実測値、アカウント・キー、パス、クラッシュのスタック、端末画面をそのまま送らない。必要なら架空の再現に置き換える。安全や秘密に関わる問題は公開欄に書かず、管理者の確認済み経路を使う。経路が未設定なら詳細を送らない。[データの扱い](docs/privacy.md)
 
 **EN:** Work inside the approved private workspace. Test a small, synthetic case with fixed expectations; distinguish REVIEW from UNVERIFIED. Run the tests and fixed-fixture smoke, and report the environments actually exercised. Do not publish or attach secrets, raw audit files, source, or user data. Use a verified private channel for sensitive issues, if one has been arranged.
+
+**macOS のテスト:** `TMPDIR` を書き換えずに `npm test` を実行できます。macOS の標準一時フォルダーは `/var/folders/…` と表示されても、実体は `/private/var/folders/…` の場合があります。直接パスを前提とするテストは、自分で作る一時フォルダーだけ実体のパスに揃えます。CLI が明示的なシンボリックリンクを拒否する条件や読み書きの許可範囲は変えません。保存資料の入力と誤引数の確認だけなら `node --test saved-proof.test.mjs` です。
+
+macOS arm64 / Node.js 22.13.0 で、書き手側の `EPIPE` とCLIの終了コードを区別する最小確認（リポジトリ直下、入力は0で埋めた10,563バイト）：
+
+```sh
+node -e "const r=require('node:child_process').spawnSync(process.execPath,['review.mjs','--verify-ai-evidence','extra.zip'],{input:Buffer.alloc(10563)}); console.log({exit:r.status,writerError:r.error?.code??null})"
+```
+
+検証したMacでは `exit: 2, writerError: 'EPIPE'`。書き込みが先に完了する環境では `writerError: null` でも、誤引数の終了コードは同じです。
