@@ -13,7 +13,7 @@ AIのコードを全部は読み切れない個人開発者へ。**コードを�
 
 - **30秒で仕組みを見る：** [付属テストを動かしたデモGIF](docs/demo-ja.gif)（作成・検証役は台本）。
 - **Node.jsなしで操作する：** [ソースZIPをダウンロード](https://github.com/Cann10/RunTheClaim/archive/refs/heads/main.zip) して展開し、`RunTheClaim-main/docs/compare-stateink-browser.html` をブラウザーで開く。付属の前後ファイルでその場で照合を試せます。
-- **実際のAIとの往復を確認する：** [WindowsのClaude Code実証](docs/claude-pilot.md) · [Macの公式Codex実証](docs/codex-pilot.md)。どちらも限定した架空データによる実験です。
+- **実際のAIとの往復を確認する：** [WindowsのClaude Code実証](docs/claude-pilot.md) · [MacとWindowsの公式Codex実証](docs/codex-pilot.md)。いずれも限定した架空データによる実験です。
 
 ### CLIで実行する場合
 
@@ -259,6 +259,6 @@ RunTheClaimのライセンス文面は [MIT（2026 Cann10）](LICENSE) です。
 ### Claude Code 限定パイロット（任意）
 [架空データで修正→別セッションの確認→ローカル再検証](docs/claude-pilot.md)。通常の使い方はオフラインです。Claude Code を呼び出すのは明示的にオプトインしたときだけです。Windowsの .27 では、架空の状態遷移1件で修正・別セッションの判定・ローカル再検証までPASSを確認しました。任意のリポジトリを自動修正できることは確認していません。
 
-### Codex 限定パイロット（任意・Mac）
+### Codex 限定パイロット（任意・Mac／Windows x64の指定環境）
 [架空の状態遷移だけを使う公式Codexパイロット](docs/codex-pilot.md)。一般のコード修正ではなく、修正案、別スレッドのレビュー、手元での再検証を1件だけ試します。
-2026-12-20、Apple Silicon Macの公式Codex CLI 0.173.0で実行し、別スレッドのレビューとローカル再検証3/3が合格しました。対象は架空の状態遷移1件だけで、Windowsネイティブの公式Codexは未対応です。上記のWindowsでのClaude Code検証とは別の結果です。
+2026-12-20、Apple Silicon Macの公式Codex CLI 0.173.0で実行し、別スレッドのレビューとローカル再検証3/3が合格しました。2026-12-21には、この候補のWindows x64実機（署名確認済み公式CLI 0.172.0）でも、修正前HOLD → 別スレッドでの検証PASS → ローカル再検証3/3を1回確認しました。未テストの項目はHOLDのままで、一般のプロジェクトを修正できるという意味ではありません。

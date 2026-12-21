@@ -1,7 +1,8 @@
 import {spawn,execFileSync} from 'node:child_process';
-import {mkdtempSync,realpathSync,rmSync} from 'node:fs';
+import {closeSync,fstatSync,mkdtempSync,openSync,readSync,realpathSync,rmSync} from 'node:fs';
+import {createHash} from 'node:crypto';
 import {tmpdir} from 'node:os';
-import {join} from 'node:path';
+import {dirname,join} from 'node:path';
 import {parseStateInkExport,compareStateInkData} from './stateink-compare-core.mjs';
 
 const disabled='shell_tool unified_exec apps plugins hooks browser_use browser_use_external in_app_browser computer_use image_generation multi_agent multi_agent_v2 skill_search skill_mcp_dependency_install request_permissions_tool view_image tool_suggest remote_plugin external_agent_memory_import memories goals code_mode code_mode_only code_mode_host sleep_tool'.split(' ');
@@ -36,11 +37,40 @@ function reply(text,shape){
   requireThat(object(data)&&Object.keys(data).length===keys.length&&[...text.matchAll(/"[^"]+"\s*:/g)].length===keys.length&&keys.every(k=>Object.hasOwn(data,k)&&shape[k].includes(data[k])),'invalid_reply');
   return data;
 }
-function open(args,cwd,env){
+function macBinary(){
   const executable=realpathSync('/opt/homebrew/lib/node_modules/@openai/codex/node_modules/@openai/codex-darwin-arm64/vendor/aarch64-apple-darwin/bin/codex');
   requireThat(executable.startsWith('/opt/homebrew/lib/node_modules/@openai/codex/node_modules/@openai/codex-darwin-arm64/'),'native_cli_unconfirmed');
-  requireThat(execFileSync(executable,['--version'],{cwd,env,encoding:'utf8',timeout:5000,maxBuffer:4096,stdio:['ignore','pipe','ignore']}).trim()==='codex-cli 0.173.0','native_cli_unconfirmed');
-  const child=spawn(executable,args,{cwd,env,shell:false,stdio:['pipe','pipe','ignore']});
+  return executable;
+}
+
+const winDigest='3f42b12274b353ecb3ec555e6c8d0a43f6c6cb29c3a546179bc12dee4855deb6';
+function windowsBinary(){
+  requireThat(process.arch==='x64','native_cli_unconfirmed');
+  // Only the official npm sibling installation of this Node binary. Never invoke a shim or search PATH.
+  const bin=realpathSync(join(dirname(process.execPath),'node_modules','@openai','codex','node_modules','@openai','codex-win32-x64','vendor','x86_64-pc-windows-msvc','bin','codex.exe'));
+  const fd=openSync(bin,'r'),digest=createHash('sha256'),buf=Buffer.alloc(1024*1024);
+  try{
+    const file=fstatSync(fd);requireThat(file.isFile()&&file.size>0&&file.size<=512*1024*1024,'native_cli_unconfirmed');
+    let n;while((n=readSync(fd,buf,0,buf.length,null))>0)digest.update(buf.subarray(0,n));
+  }finally{closeSync(fd)}
+  // Pinned from the OpenAI OpCo Authenticode-verified Windows x64 native executable.
+  requireThat(digest.digest('hex')===winDigest,'native_cli_unconfirmed');
+  return bin;
+}
+function windowsEnv(src){
+  const keys=['SystemRoot','WINDIR','TEMP','TMP','USERPROFILE','HOMEDRIVE','HOMEPATH','LOCALAPPDATA','APPDATA','PROGRAMDATA'];
+  const env=Object.fromEntries(keys.filter(k=>src[k]).map(k=>[k,src[k]]));
+  requireThat(typeof env.SystemRoot==='string'&&env.SystemRoot,'native_cli_unconfirmed');
+  return {...env,PATH:join(env.SystemRoot,'System32')};
+}
+function open(args,cwd,env){
+  const win=process.platform==='win32';
+  const executable=win?windowsBinary():macBinary();
+  if(win)env=windowsEnv(env);
+  const expected=win?'codex-cli 0.172.0':'codex-cli 0.173.0';
+  requireThat(execFileSync(executable,['--version'],{cwd,env,encoding:'utf8',timeout:5000,maxBuffer:4096,windowsHide:true,stdio:['ignore','pipe','ignore']}).trim()===expected,'native_cli_unconfirmed');
+  const fixedArgs=win?[...args,'-c','chatgpt_base_url="https://chatgpt.com/backend-api/"']:args;
+  const child=spawn(executable,fixedArgs,{cwd,env,shell:false,windowsHide:true,stdio:['pipe','pipe','ignore']});
   let buffer='', bytes=0, bad=false, waiter, queue=[];
   const wake=()=>{if(waiter){const w=waiter;waiter=undefined;w()}};
   const stop=()=>{bad=true;wake()};
@@ -112,8 +142,9 @@ function protocol(wire) {
 const reasons=new Set('native_cli_unconfirmed unsupported_platform plus_account_unconfirmed config_boundary_unconfirmed invalid_mcp_name thread_boundary_unconfirmed mcp_boundary_unconfirmed same_thread included_usage_unconfirmed invalid_reply transport_failed timeout unexpected_server_request unexpected_response bad_protocol unknown_notification rpc_failed unexpected_tool_or_item turn_not_started wrong_turn turn_incomplete review_or_retest_not_passed'.split(' '));
 export async function codexPilot({confirmed,env=process.env,platform=process.platform,launch=open}={}){
   const result={status:'HOLD',scope:'synthetic_one_transition',before:compare(original).status,maker:'NOT_RUN',reviewer:'NOT_RUN',after:'NOT_RUN'};
+  if(platform==='win32'){result.quotaChecksPassed=0;result.modelTurnsRequested=0}
   if(!confirmed)return {...result,reason:'confirm_personal_Plus_quota_and_no_extra_usage'};
-  if(platform!=='darwin')return {...result,reason:'unsupported_platform'};
+  if(!['darwin','win32'].includes(platform))return {...result,reason:'unsupported_platform'};
   if(Object.keys(env).some(k=>route.test(k)&&env[k]))return {...result,reason:'conflicting_environment'};
   let cwd,wire;
   try{
@@ -155,9 +186,11 @@ export async function codexPilot({confirmed,env=process.env,platform=process.pla
     }
     const m=await thread(),v=await thread();requireThat(m!==v,'same_thread');
     await includedUsage();
+    if(platform==='win32'){result.quotaChecksPassed++;result.modelTurnsRequested++}
     const candidate=await rpc.turn(m,'Synthetic fixture only. A toy state machine has initial state A and state B. Its only transition labeled step currently goes from A to B. New required behavior: labels and initial state stay unchanged; only direction of step is reversed. Return JSON fields from, to, event for corrected transition. No tools.',maker);
     result.maker='RECEIVED';
     await includedUsage();
+    if(platform==='win32'){result.quotaChecksPassed++;result.modelTurnsRequested++}
     const decision=await rpc.turn(v,'Independently review this synthetic state machine. Only transition step originally A to B. Required behavior: reverse only direction to B to A, preserve label and state. Compare original unchanged, proposed transition '+JSON.stringify(candidate)+', and a third untested check with no evidence. For each use PASS only if required behavior was verified, HOLD if wrong or untested. Return JSON fields original,candidate,unrun. No tools.',reviewer);
     const checked=compare(candidate);
     result.after=checked.status;result.deterministicPassed=checked.counts.pass;

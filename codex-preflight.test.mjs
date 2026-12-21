@@ -42,14 +42,14 @@ function parsed(lab,exit,matched){
   assert.equal(found.scope,'offline_only');
   assert.deepEqual(found.bundledEvidence,{status:exit===1?'MATCH':'MISMATCH',matched,expected:11});
   assert.deepEqual(found.officialCodex,{status:'UNVERIFIED',
-    host:process.platform==='darwin'?'macos_pilot_scope':'outside_macos_pilot_scope',
+    host:process.platform==='win32'&&process.arch==='x64'?'windows_x64_pilot_scope':process.platform==='darwin'?'macos_pilot_scope':'outside_macos_pilot_scope',
     cli:'NOT_CHECKED',login:'NOT_CHECKED',model:'NOT_RUN'});
   return found.nextStep;
 }
 
 test('offline, pinned files match; official connection remains unverified',t=>{
   const fixture=lab(t);
-  assert.equal(parsed(fixture,1,11),process.platform==='darwin'?
+  assert.equal(parsed(fixture,1,11),(process.platform==='darwin'||process.platform==='win32'&&process.arch==='x64')?
     'verify_dedicated_sign_in_and_allowance_separately':'separate_macos_pilot_required');
 });
 test('Japanese and English both make the reason for HOLD clear',t=>{
